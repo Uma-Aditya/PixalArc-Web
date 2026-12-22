@@ -1,0 +1,236 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #ffffff;
+  --color-secondary: #11110f;
+  --color-yellow: #ffd83d;
+  --color-red: #d81b38;
+}
+
+:root {
+  --color-primary-rgb: 255 255 255;
+  --color-secondary-rgb: 17 17 15;
+  --color-yellow-rgb: 255 216 61;
+
+  --margin: 7vw;
+  --gutter: 4vw;
+  --text-small-size: clamp(15px, 3.8vw, 22px);
+  --text-medium-size: clamp(20px, 5.2vw, 30px);
+  --text-body-size: clamp(15px, 3.8vw, 17px);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --margin: 2.75vw;
+    --gutter: 1.3889vw;
+    --text-small-size: 1.6vw;
+    --text-medium-size: 2.3vw;
+    --text-body-size: 1.2vw;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 80px;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #ffffff;
+  color: #11110f;
+  font-family: "KH Teka", "DM Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100%;
+}
+
+/* Accessible focus ring (survives Windows forced-colors mode) */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 12-col desktop / 6-col mobile grid with safe-area-inset support */
+.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-inline: max(var(--margin), env(safe-area-inset-left));
+}
+
+@media (min-width: 640px) {
+  .layout-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Fluid text classes */
+.text-small {
+  font-size: var(--text-small-size);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+
+.text-medium {
+  font-size: var(--text-medium-size);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.text-body {
+  font-size: var(--text-body-size);
+  line-height: 1.45;
+}
+
+.extra-small-text {
+  font-size: clamp(12px, 3vw, 13px);
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  .extra-small-text {
+    font-size: max(12px, 0.9vw);
+  }
+}
+
+/* Primary Pill CTA (.main-btn) with min 44px touch target & vertical text roll */
+.main-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  background-color: #ffd83d;
+  color: #11110f;
+  border-radius: 3.6px;
+  padding: 6px 12px 6px 9px;
+  font-size: var(--text-small-size);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease-out;
+}
+
+@media (min-width: 640px) {
+  .main-btn {
+    min-height: 0;
+    padding: 0.25vw 0.6vw 0.25vw 0.4vw;
+  }
+}
+
+.main-btn:active {
+  transform: scale(0.98);
+}
+
+.main-btn__icon {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  background-color: #11110f;
+  border-radius: 0px;
+  flex-shrink: 0;
+  transition: border-radius 250ms ease-out;
+}
+
+.main-btn.is-active .main-btn__icon,
+.main-btn:hover .main-btn__icon {
+  border-radius: 50%;
+}
+
+.main-btn__clip {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 1.15em;
+}
+
+.main-btn__from,
+.main-btn__to {
+  display: block;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.main-btn__to {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .main-btn:hover .main-btn__from,
+  .main-btn:hover .main-btn__to {
+    transform: translateY(-100%);
+  }
+}
+
+/* Section eyebrow square indicator */
+.eyebrow-sq {
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  background-color: #ffd83d;
+  flex-shrink: 0;
+  transition: border-radius 250ms ease-out;
+}
+
+/* FAQ & Footer mobile accordion transition */
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.faq-answer.is-open {
+  grid-template-rows: 1fr;
+}
+
+.faq-answer > div {
+  overflow: hidden;
+}
+
+.faq-row:hover .eyebrow-sq,
+.faq-row.is-open .eyebrow-sq {
+  border-radius: 50%;
+}
+
+/* Link underline slide-in */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
