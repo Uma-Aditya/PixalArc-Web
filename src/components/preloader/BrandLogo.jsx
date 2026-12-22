@@ -81,6 +81,7 @@ export default function BrandLogo({
       </span>
 
       <span
+        data-preloader-dot={!isReflection ? 'true' : undefined}
         style={{
           display: 'inline-flex',
           alignItems: 'center',

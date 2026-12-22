@@ -18,6 +18,7 @@ import { TermsPage } from './pages/TermsPage'
 
 function AppShell() {
   const location = useLocation()
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const mainRef = useRef<HTMLElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
   const lenisRef = useRef<Lenis | null>(null)
@@ -101,104 +102,108 @@ function AppShell() {
 
   return (
     <>
-      {showPreloader && <PreloaderGate onComplete={handlePreloaderComplete} />}
+      {showPreloader && (
+        <PreloaderGate stageRef={stageRef} onComplete={handlePreloaderComplete} />
+      )}
 
-      <FilmGrainCanvas />
+      <div ref={stageRef} className="h-dvh w-full">
+        <FilmGrainCanvas />
 
-      <FixedHeader
-        visible={headerVisible}
-        isDarkSurface={headerDark}
-        activeSection={activeSection}
-        onOpenPlayer={() => setPlayerOpen(true)}
-      />
+        <FixedHeader
+          visible={headerVisible}
+          isDarkSurface={headerDark}
+          activeSection={activeSection}
+          onOpenPlayer={() => setPlayerOpen(true)}
+        />
 
-      <MusicPlayerPanel isOpen={playerOpen} onClose={() => setPlayerOpen(false)} />
+        <MusicPlayerPanel isOpen={playerOpen} onClose={() => setPlayerOpen(false)} />
 
-      <main
-        id="swup"
-        ref={mainRef}
-        className="transition-swup hide-scrollbar lenis h-dvh w-full overflow-y-auto overflow-x-hidden"
-      >
-        <div ref={contentRef}>
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <HomePage
-                  scrollContainerRef={mainRef}
-                  onHeaderStateChange={handleHeaderState}
-                />
-              }
-            />
-            <Route
-              path="/about"
-              element={<AboutPage onHeaderStateChange={handleHeaderState} />}
-            />
-            <Route
-              path="/services"
-              element={
-                <ServicesPage
-                  scrollContainerRef={mainRef}
-                  onHeaderStateChange={handleHeaderState}
-                />
-              }
-            />
-            <Route
-              path="/work"
-              element={
-                <WorkPage
-                  scrollContainerRef={mainRef}
-                  onHeaderStateChange={handleHeaderState}
-                />
-              }
-            />
-            <Route
-              path="/process"
-              element={
-                <ProcessPage
-                  scrollContainerRef={mainRef}
-                  onHeaderStateChange={handleHeaderState}
-                />
-              }
-            />
-            <Route
-              path="/blogs"
-              element={<BlogPage onHeaderStateChange={handleHeaderState} />}
-            />
-            <Route
-              path="/insights"
-              element={<BlogPage onHeaderStateChange={handleHeaderState} />}
-            />
-            <Route
-              path="/blog"
-              element={<BlogPage onHeaderStateChange={handleHeaderState} />}
-            />
-            <Route
-              path="/contact"
-              element={<ContactPage onHeaderStateChange={handleHeaderState} />}
-            />
-            <Route
-              path="/privacy"
-              element={<PrivacyPage onHeaderStateChange={handleHeaderState} />}
-            />
-            <Route
-              path="/terms"
-              element={<TermsPage onHeaderStateChange={handleHeaderState} />}
-            />
-            <Route
-              path="*"
-              element={
-                <HomePage
-                  scrollContainerRef={mainRef}
-                  onHeaderStateChange={handleHeaderState}
-                />
-              }
-            />
-          </Routes>
+        <main
+          id="swup"
+          ref={mainRef}
+          className="transition-swup hide-scrollbar lenis h-dvh w-full overflow-y-auto overflow-x-hidden"
+        >
+          <div ref={contentRef}>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <HomePage
+                    scrollContainerRef={mainRef}
+                    onHeaderStateChange={handleHeaderState}
+                  />
+                }
+              />
+              <Route
+                path="/about"
+                element={<AboutPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
+                path="/services"
+                element={
+                  <ServicesPage
+                    scrollContainerRef={mainRef}
+                    onHeaderStateChange={handleHeaderState}
+                  />
+                }
+              />
+              <Route
+                path="/work"
+                element={
+                  <WorkPage
+                    scrollContainerRef={mainRef}
+                    onHeaderStateChange={handleHeaderState}
+                  />
+                }
+              />
+              <Route
+                path="/process"
+                element={
+                  <ProcessPage
+                    scrollContainerRef={mainRef}
+                    onHeaderStateChange={handleHeaderState}
+                  />
+                }
+              />
+              <Route
+                path="/blogs"
+                element={<BlogPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
+                path="/insights"
+                element={<BlogPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
+                path="/blog"
+                element={<BlogPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
+                path="/contact"
+                element={<ContactPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
+                path="/privacy"
+                element={<PrivacyPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
+                path="/terms"
+                element={<TermsPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
+                path="*"
+                element={
+                  <HomePage
+                    scrollContainerRef={mainRef}
+                    onHeaderStateChange={handleHeaderState}
+                  />
+                }
+              />
+            </Routes>
 
-          <Footer onBackToTop={scrollToTop} />
-        </div>
-      </main>
+            <Footer onBackToTop={scrollToTop} />
+          </div>
+        </main>
+      </div>
     </>
   )
 }

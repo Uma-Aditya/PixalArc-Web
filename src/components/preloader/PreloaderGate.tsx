@@ -3,19 +3,25 @@ import gsap from 'gsap'
 import LogoAnimation from './LogoAnimation.jsx'
 
 interface PreloaderGateProps {
+  stageRef: React.RefObject<HTMLDivElement | null>
   onComplete: () => void
 }
 
-export function PreloaderGate({ onComplete }: PreloaderGateProps) {
+export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
   const overlayRef = useRef<HTMLDivElement | null>(null)
+  const ringRef = useRef<HTMLDivElement | null>(null)
   const closingRef = useRef(false)
   const [unmounted, setUnmounted] = useState(false)
+  const [isRevealing, setIsRevealing] = useState(false)
 
-  const triggerClose = useCallback(() => {
+  const triggerIrisExit = useCallback(() => {
     if (closingRef.current) return
     closingRef.current = true
+    setIsRevealing(true)
 
-    const el = overlayRef.current
+    const overlay = overlayRef.current
+    const stage = stageRef.current
+    const ring = ringRef.current
     const scroller = document.getElementById('swup')
     if (scroller) {
       scroller.scrollTop = 0
@@ -25,69 +31,127 @@ export function PreloaderGate({ onComplete }: PreloaderGateProps) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (!el || prefersReduced) {
+    if (!overlay || !stage || prefersReduced) {
+      if (stage) {
+        stage.style.clipPath = ''
+        stage.style.position = ''
+        stage.style.inset = ''
+        stage.style.zIndex = ''
+        stage.style.pointerEvents = ''
+      }
       setUnmounted(true)
       onComplete()
       return
     }
 
-    // Parallax zoom-in reveal on the homepage behind the preloader
-    const heroEl = document.getElementById('hero')
-    const heroCards = document.querySelector('.hero-cards-wrap')
+    // Measure the exact live coordinates of the final yellow slashed dot
+    const dotEl = overlay.querySelector('[data-preloader-dot="true"]') as HTMLElement | null
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    let cx = vw * 0.5
+    let cy = vh * 0.5
+    let startR = 16
 
+    if (dotEl) {
+      const rect = dotEl.getBoundingClientRect()
+      if (rect.width > 0 && rect.height > 0) {
+        cx = rect.left + rect.width / 2
+        cy = rect.top + rect.height / 2
+        startR = rect.width * 0.46
+      }
+    }
+
+    // Guarantee coverage of all four viewport corners from (cx, cy)
+    const maxRadius =
+      Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) + 8
+
+    // Place the already-rendered homepage stage above the preloader, clipped to 0px at (cx, cy)
+    stage.style.position = 'fixed'
+    stage.style.inset = '0'
+    stage.style.zIndex = '510'
+    stage.style.pointerEvents = 'none'
+    stage.style.clipPath = `circle(0px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`
+
+    // Subtle parallax settle on the revealed hero inside the iris
+    const heroEl = document.getElementById('hero')
     if (heroEl) {
       gsap.fromTo(
         heroEl,
-        { scale: 1.12, y: 48 },
+        { scale: 1.05 },
         {
           scale: 1,
-          y: 0,
-          duration: 1.05,
-          ease: 'power4.out',
-          clearProps: 'transform',
-        }
-      )
-    }
-    if (heroCards) {
-      gsap.fromTo(
-        heroCards,
-        { y: 90 },
-        {
-          y: 0,
-          duration: 1.15,
-          ease: 'power4.out',
+          duration: 1.25,
+          ease: 'power3.out',
           clearProps: 'transform',
         }
       )
     }
 
-    // Zoom-out & close preloader overlay
-    gsap.to(el, {
-      scale: 0.84,
-      opacity: 0,
-      borderRadius: '24px',
-      filter: 'blur(6px)',
-      duration: 0.9,
+    // Position the yellow iris-edge ring at (cx, cy)
+    if (ring) {
+      ring.style.left = `${cx.toFixed(1)}px`
+      ring.style.top = `${cy.toFixed(1)}px`
+      ring.style.width = `${(startR * 2).toFixed(1)}px`
+      ring.style.height = `${(startR * 2).toFixed(1)}px`
+      ring.style.opacity = '1'
+    }
+
+    const irisState = { r: 0 }
+
+    gsap.to(irisState, {
+      r: maxRadius,
+      duration: 1.2,
       ease: 'power4.inOut',
+      onUpdate: () => {
+        const radius = irisState.r
+        stage.style.clipPath = `circle(${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`
+        if (ring) {
+          const diameter = Math.max(startR * 2, radius * 2)
+          ring.style.width = `${diameter.toFixed(1)}px`
+          ring.style.height = `${diameter.toFixed(1)}px`
+          // Fade out the yellow iris rim smoothly as it passes half-screen
+          const ringAlpha = Math.max(0, 1 - radius / (maxRadius * 0.55))
+          ring.style.opacity = ringAlpha.toFixed(3)
+        }
+      },
       onComplete: () => {
+        stage.style.clipPath = ''
+        stage.style.position = ''
+        stage.style.inset = ''
+        stage.style.zIndex = ''
+        stage.style.pointerEvents = ''
         setUnmounted(true)
         onComplete()
       },
     })
-  }, [onComplete])
+  }, [stageRef, onComplete])
 
   if (unmounted) return null
 
   return (
-    <div ref={overlayRef} className="preloader-overlay origin-center will-change-transform">
-      <LogoAnimation onComplete={triggerClose} />
-      <button
-        type="button"
-        onClick={triggerClose}
-        className="fixed bottom-6 right-6 z-[520] min-h-[44px] px-4 py-2 rounded-[4px] bg-[#FFFFFF]/10 hover:bg-[#FFD83D] text-[#FFFFFF] hover:text-[#11110F] text-xs uppercase tracking-widest backdrop-blur-sm border border-[#FFFFFF]/15 transition-colors cursor-pointer"
+    <>
+      <div
+        ref={overlayRef}
+        className={`preloader-overlay ${isRevealing ? 'pointer-events-none' : ''}`}
       >
-        Skip intro →
-      </button>
-    </div>
+        <LogoAnimation onComplete={triggerIrisExit} />
+        {!isRevealing && (
+          <button
+            type="button"
+            onClick={triggerIrisExit}
+            className="fixed bottom-6 right-6 z-[520] min-h-[44px] px-4 py-2 rounded-[4px] bg-[#FFFFFF]/10 hover:bg-[#FFD83D] text-[#FFFFFF] hover:text-[#11110F] text-xs uppercase tracking-widest backdrop-blur-sm border border-[#FFFFFF]/15 transition-colors cursor-pointer"
+          >
+            Skip intro →
+          </button>
+        )}
+      </div>
+
+      {/* Seamless yellow iris-edge ring bridging the final dot into the circular portal */}
+      <div
+        ref={ringRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed z-[515] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#ffe100] shadow-[0_0_24px_rgba(255,225,0,0.45)] opacity-0"
+      />
+    </>
   )
 }
