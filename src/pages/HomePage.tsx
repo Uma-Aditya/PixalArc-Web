@@ -253,7 +253,8 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
             <p className="text-small text-[#11110F] m-0">
               3 days to build a product. 365 days to fix it.
               <br />
-              We connect the dots between building a business and growing one.
+              Pixel Arc Digital is an AI, engineering &amp; growth studio connecting the dots
+              between building a business and growing one.
             </p>
           </div>
           <div className="hero-bottom-item col-span-6 sm:col-span-7 flex sm:justify-end">
