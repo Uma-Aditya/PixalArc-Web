@@ -123,6 +123,18 @@ export function initSchema() {
   if (!blogCols.has('cover_image')) {
     db.exec("ALTER TABLE blogs ADD COLUMN cover_image TEXT NOT NULL DEFAULT ''")
   }
+
+  // Upgrade bundled static image URLs from JPEG to WebP non-destructively
+  db.exec(`
+    UPDATE blog_images
+    SET url = REPLACE(url, '.jpg', '.webp'),
+        filename = REPLACE(filename, '.jpg', '.webp'),
+        mime_type = 'image/webp'
+    WHERE url LIKE '/images/%.jpg';
+    UPDATE blogs
+    SET cover_image = REPLACE(cover_image, '.jpg', '.webp')
+    WHERE cover_image LIKE '/images/%.jpg';
+  `)
 }
 
 function escapeHtml(text) {
@@ -144,7 +156,7 @@ const INITIAL_BLOGS = [
     title: 'Why a website launch is only the beginning',
     excerpt:
       'A site is the start of the work, not the end of it. Here is how discovery, enquiry and follow-up connect to turn traffic into measurable pipeline.',
-    image: '/images/hero-flatlay.jpg',
+    image: '/images/hero-flatlay.webp',
     body: [
       'A website only earns its keep when prospective customers find it through search, understand what you do, submit a clear enquiry, and receive a timely, informed follow-up.',
       'From discovery and qualification to CRM routing, onboarding and analytics, every step after launch determines whether a digital presence produces measurable growth.',
@@ -161,7 +173,7 @@ const INITIAL_BLOGS = [
     title: 'Making your business visible in AI answers',
     excerpt:
       'How people now find businesses across search and AI assistants, and what clear structure, semantic markup and verified authority do for you.',
-    image: '/images/hero-architecture.jpg',
+    image: '/images/hero-architecture.webp',
     body: [
       'Buyers increasingly ask AI assistants for shortlists before they ever click ten blue links. If your positioning, schema, and proof points are vague, your business is invisible.',
       'Generative Engine Optimisation (GEO) and Answer Engine Optimisation (AEO) focus on entity clarity, structured knowledge graphs, and authoritative documentation that models can verify and cite.',
@@ -177,7 +189,7 @@ const INITIAL_BLOGS = [
     title: 'From enquiry to customer: connecting your sales process',
     excerpt:
       'Where leads go cold between a contact form and a conversation, and how connected CRM routing and structured handoffs help teams close faster.',
-    image: '/images/pod-review.jpg',
+    image: '/images/pod-review.webp',
     body: [
       'High-intent enquiries go cold when they sit unrouted in a shared inbox. Connected CRM routing and Click-to-WhatsApp qualification cut response times from hours to seconds.',
       'Every enquiry should arrive with full context: what the buyer needs, where they came from, and which pod or salesperson owns the next step.',
@@ -193,7 +205,7 @@ const INITIAL_BLOGS = [
     title: 'Design systems that survive handoff to engineering',
     excerpt:
       'Why static brand guidelines collect dust, and how shared design tokens, WCAG contrast checks and component libraries keep product and marketing aligned.',
-    image: '/images/brand-showcase.jpg',
+    image: '/images/brand-showcase.webp',
     body: [
       'Static PDF brand books break the moment a product team ships under deadline. Shared CSS tokens, accessible component primitives, and clear motion rules keep engineering and brand in lockstep.',
       'When typography, spacing, and contrast live in code, every new page inherits the same craft automatically.',
@@ -209,7 +221,7 @@ const INITIAL_BLOGS = [
     title: 'Practical AI automation without black-box risk',
     excerpt:
       'How operations teams use human-in-the-loop document triage and internal knowledge lookup with strict data boundaries and measurable time savings.',
-    image: '/images/studio-setup.jpg',
+    image: '/images/studio-setup.webp',
     body: [
       'We love AI, but we never blindly trust it. Production AI systems need clear data boundaries, retrieval-augmented grounding over verified records, and human review on high-stakes actions.',
       'The result is faster response times for customers and fewer repetitive manual tasks for your team, without losing accountability.',
@@ -225,7 +237,7 @@ const INITIAL_BLOGS = [
     title: 'Replacing fragile spreadsheets without halting operations',
     excerpt:
       'A phased parallel-run approach to migrating billing, dispatch and inventory off legacy tools while keeping daily teams running at full speed.',
-    image: '/images/hero-studio.jpg',
+    image: '/images/hero-studio.webp',
     body: [
       'Growing teams outgrow spreadsheets long before they can afford operational downtime. A phased parallel-run migration lets teams validate real billing, dispatch, and inventory data alongside existing tools.',
       'Once every workflow is verified in production, switch-over happens cleanly without halting the floor.',

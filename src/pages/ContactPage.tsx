@@ -84,8 +84,12 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
           </p>
           <div className="w-full max-w-[360px] aspect-[4/3] rounded-[4px] overflow-hidden bg-[#11110F] shadow-[0_20px_50px_rgba(17,17,15,0.14)]">
             <img
-              src="/images/studio-setup.jpg"
+              src="/images/studio-setup.webp"
               alt="Pixel Arc Innovation"
+              width={1152}
+              height={864}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>

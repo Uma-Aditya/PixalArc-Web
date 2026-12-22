@@ -84,8 +84,12 @@ export function AboutPage({ onHeaderStateChange }: AboutPageProps) {
           <div className="col-span-6 sm:col-span-5">
             <div className="w-full aspect-[4/3] rounded-[4px] overflow-hidden bg-[#1B1B18] shadow-2xl">
               <img
-                src="/images/studio-setup.jpg"
+                src="/images/studio-setup.webp"
                 alt="Pixel Arc Digital Innovation Studio"
+                width={1152}
+                height={864}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>

@@ -1,8 +1,14 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+  Expires: Thu, 31 Dec 2037 23:55:55 GMT
 
 /images/*
-  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
+  Expires: Thu, 31 Dec 2037 23:55:55 GMT
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=31536000, immutable
+  Expires: Thu, 31 Dec 2037 23:55:55 GMT
 
 /robots.txt
   Cache-Control: public, max-age=86400

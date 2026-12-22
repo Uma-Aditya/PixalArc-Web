@@ -73,17 +73,17 @@ export const SITE_INFO = {
 
 export const HERO_MEDIA = [
   {
-    src: '/images/hero-studio.jpg',
+    src: '/images/hero-studio.webp',
     alt: 'Pixel Arc engineers and designers collaborating in the studio',
     tilt: '-6deg',
   },
   {
-    src: '/images/hero-flatlay.jpg',
+    src: '/images/hero-flatlay.webp',
     alt: 'Product architecture flat-lay with wireframe notebook and laptop',
     tilt: '2deg',
   },
   {
-    src: '/images/hero-architecture.jpg',
+    src: '/images/hero-architecture.webp',
     alt: 'Minimalist glass and concrete creative headquarters',
     tilt: '5deg',
   },
@@ -96,8 +96,8 @@ export const SERVICES_LIST: ServiceItem[] = [
     tagline: 'Less repetitive work. More intelligent business.',
     summary:
       'Sales and lead-qualifying agents, customer support, RAG knowledge assistants, and automated document workflows.',
-    leftImage: '/images/studio-setup.jpg',
-    rightImage: '/images/hero-studio.jpg',
+    leftImage: '/images/studio-setup.webp',
+    rightImage: '/images/hero-studio.webp',
     leftCaption: 'Agentic AI & RAG',
     rightCaption: 'Human-reviewed intelligence',
   },
@@ -107,8 +107,8 @@ export const SERVICES_LIST: ServiceItem[] = [
     tagline: 'Build it fast. Engineer it right. Make it last.',
     summary:
       'Websites, enterprise web and mobile apps, commerce portals, and cloud modernisation connected to your existing tools.',
-    leftImage: '/images/hero-flatlay.jpg',
-    rightImage: '/images/pod-review.jpg',
+    leftImage: '/images/hero-flatlay.webp',
+    rightImage: '/images/pod-review.webp',
     leftCaption: 'Platform Engineering',
     rightCaption: 'Cloud & API Systems',
   },
@@ -118,8 +118,8 @@ export const SERVICES_LIST: ServiceItem[] = [
     tagline: 'Don’t just show up. Stand out.',
     summary:
       'Brand strategy, naming, visual identity, product launches, packaging, and 3D/CGI creative innovation.',
-    leftImage: '/images/brand-showcase.jpg',
-    rightImage: '/images/hero-architecture.jpg',
+    leftImage: '/images/brand-showcase.webp',
+    rightImage: '/images/hero-architecture.webp',
     leftCaption: 'Brand & Identity',
     rightCaption: 'Content & Video Studio',
   },
@@ -129,8 +129,8 @@ export const SERVICES_LIST: ServiceItem[] = [
     tagline: 'Being good isn’t enough. Being discovered matters.',
     summary:
       'GEO, AEO, LLMO, technical and semantic SEO, creator networks, and AI-visibility tracking across Google and AI answers.',
-    leftImage: '/images/hero-architecture.jpg',
-    rightImage: '/images/hero-flatlay.jpg',
+    leftImage: '/images/hero-architecture.webp',
+    rightImage: '/images/hero-flatlay.webp',
     leftCaption: 'GEO & Search Lab',
     rightCaption: 'Creator Partnerships',
   },
@@ -140,8 +140,8 @@ export const SERVICES_LIST: ServiceItem[] = [
     tagline: 'Attention is good. Revenue is better.',
     summary:
       'CRM & pipeline automation, Click-to-WhatsApp journeys, paid media performance, and full revenue attribution.',
-    leftImage: '/images/pod-review.jpg',
-    rightImage: '/images/brand-showcase.jpg',
+    leftImage: '/images/pod-review.webp',
+    rightImage: '/images/brand-showcase.webp',
     leftCaption: 'Paid Media & CRO',
     rightCaption: 'Conversational Lifecycle',
   },
@@ -151,8 +151,8 @@ export const SERVICES_LIST: ServiceItem[] = [
     tagline: 'Rewire how the business runs.',
     summary:
       'SME ERP, inventory and finance ops, executive BI dashboards, digital twins, and industry-specific platforms.',
-    leftImage: '/images/hero-studio.jpg',
-    rightImage: '/images/studio-setup.jpg',
+    leftImage: '/images/hero-studio.webp',
+    rightImage: '/images/studio-setup.webp',
     leftCaption: 'Connected Operations',
     rightCaption: 'Enterprise Transformation',
   },
@@ -164,7 +164,7 @@ export const WORK_CARDS: WorkCardItem[] = [
     client: 'Crystal Decors',
     sector: 'Home Décor',
     scope: 'Identity, art direction and a catalogue-first website.',
-    image: '/images/brand-showcase.jpg',
+    image: '/images/brand-showcase.webp',
     accent: '#FFD83D',
   },
   {
@@ -172,7 +172,7 @@ export const WORK_CARDS: WorkCardItem[] = [
     client: 'SLV Scaffolding',
     sector: 'Industrial',
     scope: 'Identity and digital presence built for scale.',
-    image: '/images/hero-architecture.jpg',
+    image: '/images/hero-architecture.webp',
     accent: '#FFFFFF',
   },
   {
@@ -180,7 +180,7 @@ export const WORK_CARDS: WorkCardItem[] = [
     client: 'River Express Trading',
     sector: 'Trading · South Africa',
     scope: 'Built from a blank page: identity, website and social channels.',
-    image: '/images/hero-studio.jpg',
+    image: '/images/hero-studio.webp',
     accent: '#FFD83D',
   },
   {
@@ -188,7 +188,7 @@ export const WORK_CARDS: WorkCardItem[] = [
     client: 'Gray Matter Technologies',
     sector: 'Technology · Group Company',
     scope: 'Editorial line, engineering partnership and repeatable content formats.',
-    image: '/images/studio-setup.jpg',
+    image: '/images/studio-setup.webp',
     accent: '#FFFFFF',
   },
 ]
@@ -199,21 +199,21 @@ export const PROCESS_STEPS: ProcessStep[] = [
     title: 'Discover & Architect',
     description:
       'We start with the business reality: mapping workflows, discovery, and system architecture before writing a single line of code.',
-    image: '/images/hero-flatlay.jpg',
+    image: '/images/hero-flatlay.webp',
   },
   {
     num: '2',
     title: 'Build the Pod',
     description:
       'A dedicated pod of 5–6 engineers, AI specialists, designers, and growth strategists owns your outcome from scope to launch.',
-    image: '/images/pod-review.jpg',
+    image: '/images/pod-review.webp',
   },
   {
     num: '3',
     title: 'Own the Loop',
     description:
       'Launch is the start of the job. We run, measure, and optimise the connected engine across build, attract, convert, and retain.',
-    image: '/images/hero-studio.jpg',
+    image: '/images/hero-studio.webp',
   },
 ]
 
@@ -322,7 +322,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Why a website launch is only the beginning',
     excerpt:
       'A site is the start of the work, not the end of it. Here is how discovery, enquiry and follow-up connect to turn traffic into measurable pipeline.',
-    image: '/images/hero-flatlay.jpg',
+    image: '/images/hero-flatlay.webp',
     body: [
       'A website only earns its keep when prospective customers find it through search, understand what you do, submit a clear enquiry, and receive a timely, informed follow-up.',
       'From discovery and qualification to CRM routing, onboarding and analytics, every step after launch determines whether a digital presence produces measurable growth.',
@@ -339,7 +339,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Making your business visible in AI answers',
     excerpt:
       'How people now find businesses across search and AI assistants, and what clear structure, semantic markup and verified authority do for you.',
-    image: '/images/hero-architecture.jpg',
+    image: '/images/hero-architecture.webp',
     body: [
       'Buyers increasingly ask AI assistants for shortlists before they ever click ten blue links. If your positioning, schema, and proof points are vague, your business is invisible.',
       'Generative Engine Optimisation (GEO) and Answer Engine Optimisation (AEO) focus on entity clarity, structured knowledge graphs, and authoritative documentation that models can verify and cite.',
@@ -355,7 +355,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'From enquiry to customer: connecting your sales process',
     excerpt:
       'Where leads go cold between a contact form and a conversation, and how connected CRM routing and structured handoffs help teams close faster.',
-    image: '/images/pod-review.jpg',
+    image: '/images/pod-review.webp',
     body: [
       'High-intent enquiries go cold when they sit unrouted in a shared inbox. Connected CRM routing and Click-to-WhatsApp qualification cut response times from hours to seconds.',
       'Every enquiry should arrive with full context: what the buyer needs, where they came from, and which pod or salesperson owns the next step.',
@@ -371,7 +371,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Design systems that survive handoff to engineering',
     excerpt:
       'Why static brand guidelines collect dust, and how shared design tokens, WCAG contrast checks and component libraries keep product and marketing aligned.',
-    image: '/images/brand-showcase.jpg',
+    image: '/images/brand-showcase.webp',
     body: [
       'Static PDF brand books break the moment a product team ships under deadline. Shared CSS tokens, accessible component primitives, and clear motion rules keep engineering and brand in lockstep.',
       'When typography, spacing, and contrast live in code, every new page inherits the same craft automatically.',
@@ -387,7 +387,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Practical AI automation without black-box risk',
     excerpt:
       'How operations teams use human-in-the-loop document triage and internal knowledge lookup with strict data boundaries and measurable time savings.',
-    image: '/images/studio-setup.jpg',
+    image: '/images/studio-setup.webp',
     body: [
       'We love AI, but we never blindly trust it. Production AI systems need clear data boundaries, retrieval-augmented grounding over verified records, and human review on high-stakes actions.',
       'The result is faster response times for customers and fewer repetitive manual tasks for your team, without losing accountability.',
@@ -403,7 +403,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: 'Replacing fragile spreadsheets without halting operations',
     excerpt:
       'A phased parallel-run approach to migrating billing, dispatch and inventory off legacy tools while keeping daily teams running at full speed.',
-    image: '/images/hero-studio.jpg',
+    image: '/images/hero-studio.webp',
     body: [
       'Growing teams outgrow spreadsheets long before they can afford operational downtime. A phased parallel-run migration lets teams validate real billing, dispatch, and inventory data alongside existing tools.',
       'Once every workflow is verified in production, switch-over happens cleanly without halting the floor.',

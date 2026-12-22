@@ -171,7 +171,7 @@ function mapBlogRow(row, images = [], categories = []) {
     }))
   const explicitCover =
     typeof row.cover_image === 'string' && row.cover_image.trim() ? row.cover_image.trim() : ''
-  const coverImage = explicitCover || orderedImages[0]?.url || '/images/hero-flatlay.jpg'
+  const coverImage = explicitCover || orderedImages[0]?.url || '/images/hero-flatlay.webp'
   const mappedCategories = categories.map((c) => ({
     id: c.id,
     slug: c.slug,

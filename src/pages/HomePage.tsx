@@ -359,7 +359,7 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
               style={{ transform: 'rotate(-4deg)' }}
             >
               <img
-                src="/images/hero-flatlay.jpg"
+                src="/images/hero-flatlay.webp"
                 alt="Pixel Arc Architecture & Strategy"
                 width={1152}
                 height={864}
@@ -409,7 +409,7 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
         className="relative min-h-[85svh] sm:min-h-[1080px] flex items-center justify-center text-[#FFFFFF] overflow-clip bg-[#11110F]"
       >
         <img
-          src="/images/hero-architecture.jpg"
+          src="/images/hero-architecture.webp"
           alt="Pixel Arc headquarters horizon"
           width={1152}
           height={864}

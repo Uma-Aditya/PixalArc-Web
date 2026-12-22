@@ -85,8 +85,12 @@ export function ScrollMask({ scrollContainerRef }: ScrollMaskProps) {
         >
           <img
             ref={imgRef}
-            src="/images/pod-review.jpg"
+            src="/images/pod-review.webp"
             alt="Pixel Arc engineering and creative pod reviewing a live product launch"
+            width={1344}
+            height={756}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover will-change-transform"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#11110F]/80 via-[#11110F]/25 to-[#11110F]/35" />
