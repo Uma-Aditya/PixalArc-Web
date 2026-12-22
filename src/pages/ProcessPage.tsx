@@ -35,47 +35,99 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
     if (prefersReduced) return
 
     const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia()
       const rows = gsap.utils.toArray<HTMLElement>('.process-row')
-      rows.forEach((row, idx) => {
-        const imgEl = row.querySelector('.process-img')
-        const cardEl = row.querySelector('.process-card-inner')
 
-        if (imgEl) {
-          gsap.fromTo(
-            imgEl,
-            { yPercent: -8, scale: 1.16 },
-            {
-              yPercent: 8,
-              scale: 1.08,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: row,
-                scroller,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            }
-          )
-        }
+      // Desktop layout & animations (unchanged)
+      mm.add('(min-width: 768px)', () => {
+        rows.forEach((row, idx) => {
+          const imgEl = row.querySelector('.process-img')
+          const cardEl = row.querySelector('.process-card-inner')
 
-        if (cardEl && idx < rows.length - 1) {
-          gsap.fromTo(
-            cardEl,
-            { scale: 1 },
-            {
-              scale: 0.93,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: rows[idx + 1],
-                scroller,
-                start: 'top 85%',
-                end: 'top 20%',
-                scrub: true,
-              },
-            }
-          )
-        }
+          if (imgEl) {
+            gsap.fromTo(
+              imgEl,
+              { yPercent: -8, scale: 1.16 },
+              {
+                yPercent: 8,
+                scale: 1.08,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: row,
+                  scroller,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true,
+                },
+              }
+            )
+          }
+
+          if (cardEl && idx < rows.length - 1) {
+            gsap.fromTo(
+              cardEl,
+              { scale: 1 },
+              {
+                scale: 0.93,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: rows[idx + 1],
+                  scroller,
+                  start: 'top 85%',
+                  end: 'top 20%',
+                  scrub: true,
+                },
+              }
+            )
+          }
+        })
+      })
+
+      // Mobile animated stacking cards
+      mm.add('(max-width: 767px)', () => {
+        rows.forEach((row, idx) => {
+          const imgEl = row.querySelector('.process-img')
+          const cardEl = row.querySelector('.process-card-inner')
+
+          if (imgEl) {
+            gsap.fromTo(
+              imgEl,
+              { yPercent: -5, scale: 1.1 },
+              {
+                yPercent: 5,
+                scale: 1.04,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: row,
+                  scroller,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true,
+                },
+              }
+            )
+          }
+
+          if (cardEl && idx < rows.length - 1) {
+            const targetScale = 0.92 + idx * 0.02
+            gsap.fromTo(
+              cardEl,
+              { scale: 1, opacity: 1 },
+              {
+                scale: targetScale,
+                opacity: 0.72,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: rows[idx + 1],
+                  scroller,
+                  start: 'top 90%',
+                  end: 'top 18%',
+                  scrub: true,
+                },
+              }
+            )
+          }
+        })
       })
 
       requestAnimationFrame(() => ScrollTrigger.refresh())
@@ -105,15 +157,21 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
       </section>
 
       {/* Sticky Stacking Cards + Parallax */}
-      <section className="pb-[12vw] sm:pb-[8vw] overflow-x-clip">
-        <div className="space-y-8 sm:space-y-12">
+      <section className="pb-[18vw] sm:pb-[8vw] overflow-x-clip">
+        <div className="space-y-12 sm:space-y-12">
           {PROCESS_STEPS.map((step, idx) => (
             <div
               key={step.num}
-              className="process-row layout-grid md:sticky"
-              style={{ top: `calc(15vh + ${idx * 24}px)` }}
+              className="process-row process-sticky-card layout-grid sticky"
+              style={
+                {
+                  '--process-top-mobile': `calc(88px + ${idx * 18}px)`,
+                  '--process-top-desktop': `calc(15vh + ${idx * 24}px)`,
+                  zIndex: idx + 1,
+                } as React.CSSProperties
+              }
             >
-              <div className="process-card-inner col-span-6 sm:col-span-12 bg-[#161614] border border-[#FFFFFF]/10 rounded-[8px] p-6 sm:p-10 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] grid grid-cols-1 sm:grid-cols-12 gap-6 sm:gap-8 items-center origin-top">
+              <div className="process-card-inner col-span-6 sm:col-span-12 bg-[#161614] border border-[#FFFFFF]/10 rounded-[8px] p-6 sm:p-10 shadow-[0_-18px_50px_rgba(0,0,0,0.45)] grid grid-cols-1 sm:grid-cols-12 gap-5 sm:gap-8 items-center origin-top will-change-transform">
                 <div className="sm:col-span-5">
                   <div
                     className={`text-[12vw] sm:text-[5.5vw] font-normal leading-none mb-3 ${
@@ -132,7 +190,7 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
                     <img
                       src={step.image}
                       alt={step.title}
-                      className="process-img w-full h-full object-cover"
+                      className="process-img w-full h-full object-cover will-change-transform"
                     />
                   </div>
                 </div>

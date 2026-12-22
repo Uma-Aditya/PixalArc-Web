@@ -32,6 +32,15 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     if (!overlay || !stage || prefersReduced) {
+      if (overlay) {
+        overlay.style.visibility = 'hidden'
+        overlay.style.opacity = '0'
+        overlay.style.display = 'none'
+      }
+      if (ring) {
+        ring.style.opacity = '0'
+        ring.style.display = 'none'
+      }
       if (stage) {
         stage.style.clipPath = ''
         stage.style.position = ''
@@ -115,6 +124,15 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
         }
       },
       onComplete: () => {
+        // Hide the preloader overlay synchronously before dropping the stage's
+        // z-index/position so React's async unmount can never flash the preloader back on top.
+        overlay.style.visibility = 'hidden'
+        overlay.style.opacity = '0'
+        overlay.style.display = 'none'
+        if (ring) {
+          ring.style.opacity = '0'
+          ring.style.display = 'none'
+        }
         stage.style.clipPath = ''
         stage.style.position = ''
         stage.style.inset = ''

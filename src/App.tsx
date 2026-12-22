@@ -15,6 +15,7 @@ import { BlogPage } from './pages/BlogPage'
 import { ContactPage } from './pages/ContactPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { TermsPage } from './pages/TermsPage'
+import { AdminPage } from './pages/AdminPage'
 
 function AppShell() {
   const location = useLocation()
@@ -190,6 +191,10 @@ function AppShell() {
                 element={<TermsPage onHeaderStateChange={handleHeaderState} />}
               />
               <Route
+                path="/admin"
+                element={<AdminPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
                 path="*"
                 element={
                   <HomePage
@@ -200,7 +205,7 @@ function AppShell() {
               />
             </Routes>
 
-            <Footer onBackToTop={scrollToTop} />
+            {location.pathname !== '/admin' && <Footer onBackToTop={scrollToTop} />}
           </div>
         </main>
       </div>

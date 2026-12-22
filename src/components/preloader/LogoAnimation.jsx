@@ -16,6 +16,10 @@ import {
 
 const TIMELINE_DURATION = 7.0;
 const PLAYBACK_SPEED = 1.5;
+const ANIMATION_END_TIME = 4.65;
+const POST_ANIMATION_DELAY_MS = 500;
+const COMPLETE_TIME =
+  ANIMATION_END_TIME + (POST_ANIMATION_DELAY_MS / 1000) * PLAYBACK_SPEED;
 const WORDMARK_TRACKING_EM = -0.03;
 
 /**
@@ -338,9 +342,10 @@ export default function LogoAnimation({ onComplete }) {
       const elapsed = ((now - startRef.current) / 1000) * PLAYBACK_SPEED;
       timeRef.current = elapsed;
       setTick((n) => n + 1);
-      if (elapsed >= 6.45 && !completedRef.current) {
+      if (elapsed >= COMPLETE_TIME && !completedRef.current) {
         completedRef.current = true;
         onCompleteRef.current?.();
+        return;
       }
       rafId = requestAnimationFrame(frame);
     };

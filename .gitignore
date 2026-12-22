@@ -3,3 +3,6 @@ dist/
 .DS_Store
 pixxx_maaxxiing/
 pixxx_maaxxiing.zip
+server/data/
+server/uploads/
+server/.env

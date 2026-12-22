@@ -224,6 +224,23 @@ body {
   background-size: 100% 1px;
 }
 
+/* Process stacking card sticky offsets (mobile vs desktop) */
+.process-sticky-card {
+  top: var(--process-top-mobile, 88px);
+}
+@media (min-width: 768px) {
+  .process-sticky-card {
+    top: var(--process-top-desktop, 15vh);
+  }
+}
+
+/* Rich text editor placeholder */
+.rich-editor-content:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(17, 17, 15, 0.35);
+  pointer-events: none;
+}
+
 /* Reduced motion fallback */
 @media (prefers-reduced-motion: reduce) {
   *,
