@@ -131,7 +131,15 @@ export function WorkPage({ scrollContainerRef, onHeaderStateChange }: WorkPagePr
               }}
               className="work-card absolute w-[50vw] sm:w-[35vw] aspect-[16/10] rounded-[6px] overflow-hidden shadow-[0_30px_80px_rgba(17,17,15,0.28)] bg-[#11110F] text-[#FFFFFF]"
             >
-              <img src={card.image} alt={card.client} className="w-full h-full object-cover opacity-85" />
+              <img
+                src={card.image}
+                alt={card.client}
+                width={1344}
+                height={756}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover opacity-85"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-[#11110F]/90 via-[#11110F]/25 to-transparent p-4 sm:p-6 flex flex-col justify-end">
                 <span
                   className={`extra-small-text uppercase tracking-wider ${

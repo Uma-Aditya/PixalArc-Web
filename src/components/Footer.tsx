@@ -174,6 +174,36 @@ export function Footer({ onBackToTop }: { onBackToTop: () => void }) {
                     Instagram
                   </a>
                 </li>
+                <li>
+                  <a
+                    href={SITE_INFO.youtube}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FFFFFF] no-underline link-underline hover:text-[#FFD83D] transition-colors"
+                  >
+                    YouTube
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={SITE_INFO.x}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FFFFFF] no-underline link-underline hover:text-[#FFD83D] transition-colors"
+                  >
+                    X (Twitter)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={SITE_INFO.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FFFFFF] no-underline link-underline hover:text-[#FFD83D] transition-colors"
+                  >
+                    Facebook
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
@@ -199,11 +229,11 @@ export function Footer({ onBackToTop }: { onBackToTop: () => void }) {
             ↑ back to top
           </button>
         </div>
-        <div className="col-span-3 sm:col-span-5 flex flex-wrap sm:justify-end gap-x-5 gap-y-1 extra-small-text text-[#FFFFFF]/55">
-          <Link to="/privacy" className="text-current no-underline link-underline hover:text-[#FFFFFF]">
+        <div className="col-span-3 sm:col-span-5 flex flex-wrap items-center sm:justify-end gap-x-5 gap-y-1 extra-small-text text-[#FFFFFF]/55">
+          <Link to="/privacy" className="min-h-[44px] sm:min-h-0 inline-flex items-center text-current no-underline link-underline hover:text-[#FFFFFF]">
             privacy
           </Link>
-          <Link to="/terms" className="text-current no-underline link-underline hover:text-[#FFFFFF]">
+          <Link to="/terms" className="min-h-[44px] sm:min-h-0 inline-flex items-center text-current no-underline link-underline hover:text-[#FFFFFF]">
             terms of use
           </Link>
           <span>{SITE_INFO.locations.toLowerCase()}</span>

@@ -190,6 +190,10 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
                     <img
                       src={step.image}
                       alt={step.title}
+                      width={1344}
+                      height={756}
+                      loading="lazy"
+                      decoding="async"
                       className="process-img w-full h-full object-cover will-change-transform"
                     />
                   </div>

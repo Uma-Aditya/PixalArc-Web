@@ -65,6 +65,9 @@ export const SITE_INFO = {
     'https://wa.me/917993338071?text=Hello%20Pixel%20Arc%2C%20I%20would%20like%20to%20talk%20about%20a%20project.',
   linkedin: 'https://www.linkedin.com/company/pixel-arc-digital/',
   instagram: 'https://www.instagram.com/pixelarcdigital/',
+  youtube: 'https://www.youtube.com/@pixelarcdigital',
+  x: 'https://x.com/pixelarcdigital',
+  facebook: 'https://www.facebook.com/pixelarcdigital/',
   copyright: '© 2026 PIXEL ARC DIGITAL INNOVATIONS',
 }
 

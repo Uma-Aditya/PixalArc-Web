@@ -189,7 +189,7 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
         <div className="layout-grid relative items-center my-auto">
           <div className="col-span-6 sm:col-span-12 flex flex-col items-center">
             <h1 className="text-[26vw] sm:text-[20vw] font-normal leading-none tracking-[-0.07em] text-[#11110F] m-0 select-none text-center z-10 overflow-hidden py-[0.04em]">
-              <span className="sr-only">pixelarc</span>
+              <span className="sr-only">Pixel Arc Digital Innovations</span>
               <span aria-hidden="true">
                 {wordmarkChars.map((ch, idx) => (
                   <span
@@ -210,6 +210,8 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
                 <img
                   src={HERO_MEDIA[1].src}
                   alt={HERO_MEDIA[1].alt}
+                  width={1152}
+                  height={864}
                   fetchPriority="high"
                   className="w-full h-full object-cover"
                 />
@@ -222,6 +224,8 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
                 <img
                   src={HERO_MEDIA[0].src}
                   alt={HERO_MEDIA[0].alt}
+                  width={1344}
+                  height={756}
                   fetchPriority="high"
                   className="w-full h-full object-cover"
                 />
@@ -234,6 +238,8 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
                 <img
                   src={HERO_MEDIA[2].src}
                   alt={HERO_MEDIA[2].alt}
+                  width={1152}
+                  height={864}
                   fetchPriority="high"
                   className="w-full h-full object-cover"
                 />
@@ -266,7 +272,7 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
         <div className="layout-grid mb-10 items-center">
           <div className="col-span-6 sm:col-span-8 flex items-center gap-2 text-small">
             <span className="eyebrow-sq" />
-            <span>explore pixelarc</span>
+            <h2 className="text-small font-medium m-0">explore pixelarc</h2>
           </div>
           <div className="col-span-6 sm:col-span-4 flex sm:justify-end">
             <span className="extra-small-text text-[#FFFFFF]/55 uppercase tracking-wider">
@@ -295,7 +301,7 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
                 </span>
               </div>
               <div className="mt-8">
-                <h2 className="text-medium font-normal m-0">{page.title}</h2>
+                <h3 className="text-medium font-normal m-0">{page.title}</h3>
                 <p className="text-body text-[#FFFFFF]/70 mt-2 m-0">{page.desc}</p>
               </div>
             </Link>
@@ -308,9 +314,9 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
           >
             <div>
               <span className="text-small font-medium text-[#FFD83D]">05 · Blogs &amp; Journal</span>
-              <h2 className="text-medium font-normal mt-2 mb-1">
+              <h3 className="text-medium font-normal mt-2 mb-1">
                 Field notes on AI agents, software architecture, and GEO.
-              </h2>
+              </h3>
               <p className="text-body text-[#FFFFFF]/65 m-0">
                 Read our latest guides and technical perspectives.
               </p>
@@ -354,6 +360,8 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
               <img
                 src="/images/hero-flatlay.jpg"
                 alt="Pixel Arc Architecture & Strategy"
+                width={1152}
+                height={864}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -402,6 +410,8 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
         <img
           src="/images/hero-architecture.jpg"
           alt="Pixel Arc headquarters horizon"
+          width={1152}
+          height={864}
           loading="lazy"
           decoding="async"
           className="absolute inset-0 w-full h-full object-cover"

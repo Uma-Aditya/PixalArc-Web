@@ -1,21 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
 import { FilmGrainCanvas } from './components/FilmGrainCanvas'
 import { FixedHeader } from './components/Header'
 import { Footer } from './components/Footer'
 import { MusicPlayerPanel } from './components/MusicPlayerPanel'
+import { SeoMeta } from './components/SeoMeta'
 import { PreloaderGate } from './components/preloader/PreloaderGate'
 import { HomePage } from './pages/HomePage'
-import { AboutPage } from './pages/AboutPage'
-import { ServicesPage } from './pages/ServicesPage'
-import { WorkPage } from './pages/WorkPage'
-import { ProcessPage } from './pages/ProcessPage'
-import { BlogPage } from './pages/BlogPage'
-import { ContactPage } from './pages/ContactPage'
-import { PrivacyPage } from './pages/PrivacyPage'
-import { TermsPage } from './pages/TermsPage'
-import { AdminPage } from './pages/AdminPage'
+
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+)
+const WorkPage = lazy(() => import('./pages/WorkPage').then((m) => ({ default: m.WorkPage })))
+const ProcessPage = lazy(() =>
+  import('./pages/ProcessPage').then((m) => ({ default: m.ProcessPage }))
+)
+const BlogPage = lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })))
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+)
+const PrivacyPage = lazy(() =>
+  import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+)
+const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })))
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
 
 function AppShell() {
   const location = useLocation()
@@ -103,6 +113,7 @@ function AppShell() {
 
   return (
     <>
+      <SeoMeta />
       {showPreloader && (
         <PreloaderGate stageRef={stageRef} onComplete={handlePreloaderComplete} />
       )}
@@ -125,7 +136,8 @@ function AppShell() {
           className="transition-swup hide-scrollbar lenis h-dvh w-full overflow-y-auto overflow-x-hidden"
         >
           <div ref={contentRef}>
-            <Routes>
+            <Suspense fallback={<div className="min-h-dvh bg-[#FFFFFF]" aria-busy="true" />}>
+              <Routes>
               <Route
                 path="/"
                 element={
@@ -203,7 +215,8 @@ function AppShell() {
                   />
                 }
               />
-            </Routes>
+              </Routes>
+            </Suspense>
 
             {location.pathname !== '/admin' && <Footer onBackToTop={scrollToTop} />}
           </div>

@@ -224,6 +224,8 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
                             <img
                               src={post.image}
                               alt={post.title}
+                              width={1344}
+                              height={756}
                               loading="lazy"
                               decoding="async"
                               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
