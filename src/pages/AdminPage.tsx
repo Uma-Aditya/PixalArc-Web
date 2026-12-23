@@ -151,6 +151,17 @@ export function AdminPage({ onHeaderStateChange }: AdminPageProps) {
         />
 
         <section className="flex-1 w-full min-w-0">
+          {adminApi.isDemoMode() && (
+            <div
+              role="note"
+              className="mb-5 px-4 py-3 rounded-[4px] border border-[#FFD83D] bg-[#FFD83D]/15 text-xs text-[#11110F]"
+            >
+              <strong>Local demo mode:</strong> No backend database is connected, so changes (blogs,
+              categories, images, and admin accounts) are stored in this browser&apos;s{' '}
+              <code>localStorage</code> only. Do not use demo mode for sensitive production data.
+            </div>
+          )}
+
           {feedback && (
             <div
               role={feedback.type === 'error' ? 'alert' : 'status'}

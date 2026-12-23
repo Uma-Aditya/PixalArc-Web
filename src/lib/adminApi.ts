@@ -82,6 +82,8 @@ export const BLOG_CATEGORIES: { key: BlogCategoryKey; label: string }[] = [
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 
+import { demoStore } from './demoStore'
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -90,18 +92,48 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(url, {
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-    ...options,
-  })
+let usingDemoFallback = false
+
+async function requestWithFallback<T>(
+  url: string,
+  options: RequestInit,
+  fallback: () => T
+): Promise<T> {
+  if (usingDemoFallback) {
+    return fallback()
+  }
+
+  let res: Response
+  try {
+    res = await fetch(url, {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+      ...options,
+    })
+  } catch {
+    usingDemoFallback = true
+    return fallback()
+  }
+
+  const contentType = res.headers.get('content-type') || ''
+  // On static hosts (e.g. Vercel without backend), /api/* returns 404/405/HTML SPA fallback
+  if (
+    !contentType.includes('application/json') &&
+    (res.status === 404 || res.status === 405 || res.status >= 500 || res.ok)
+  ) {
+    usingDemoFallback = true
+    return fallback()
+  }
+
+  if (res.status === 404 && !contentType.includes('application/json')) {
+    usingDemoFallback = true
+    return fallback()
+  }
 
   let data: Record<string, unknown> = {}
-  const contentType = res.headers.get('content-type') || ''
   if (contentType.includes('application/json')) {
     data = (await res.json()) as Record<string, unknown>
   }
@@ -118,85 +150,136 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const adminApi = {
-  getSession: () => request<{ admin: AdminAccount }>('/api/auth/me'),
+  isDemoMode: () => usingDemoFallback,
+
+  getSession: () =>
+    requestWithFallback<{ admin: AdminAccount }>('/api/auth/me', {}, () => demoStore.getSession()),
 
   login: (email: string, password: string) =>
-    request<{ admin: AdminAccount }>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    }),
+    requestWithFallback<{ admin: AdminAccount }>(
+      '/api/auth/login',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      },
+      () => demoStore.login(email, password)
+    ),
 
   logout: () =>
-    request<{ ok: boolean }>('/api/auth/logout', {
-      method: 'POST',
-    }),
+    requestWithFallback<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }, () =>
+      demoStore.logout()
+    ),
 
-  listAdmins: () => request<{ admins: AdminAccount[] }>('/api/admin/admins'),
+  listAdmins: () =>
+    requestWithFallback<{ admins: AdminAccount[] }>('/api/admin/admins', {}, () =>
+      demoStore.listAdmins()
+    ),
 
   createAdmin: (email: string, password: string) =>
-    request<{ admin: AdminAccount }>('/api/admin/admins', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    }),
+    requestWithFallback<{ admin: AdminAccount }>(
+      '/api/admin/admins',
+      {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      },
+      () => demoStore.createAdmin(email, password)
+    ),
 
   updateAdmin: (id: string, payload: { email?: string; password?: string }) =>
-    request<{ admin: AdminAccount }>(`/api/admin/admins/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<{ admin: AdminAccount }>(
+      `/api/admin/admins/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+      () => demoStore.updateAdmin(id, payload)
+    ),
 
   deleteAdmin: (id: string) =>
-    request<{ ok: boolean }>(`/api/admin/admins/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+    requestWithFallback<{ ok: boolean }>(
+      `/api/admin/admins/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      () => demoStore.deleteAdmin(id)
+    ),
 
-  listPublicCategories: () => request<{ categories: BlogCategory[] }>('/api/categories'),
+  listPublicCategories: () =>
+    requestWithFallback<{ categories: BlogCategory[] }>('/api/categories', {}, () =>
+      demoStore.listPublicCategories()
+    ),
 
-  listAdminCategories: () => request<{ categories: BlogCategory[] }>('/api/admin/categories'),
+  listAdminCategories: () =>
+    requestWithFallback<{ categories: BlogCategory[] }>('/api/admin/categories', {}, () =>
+      demoStore.listAdminCategories()
+    ),
 
   createCategory: (name: string) =>
-    request<{ category: BlogCategory }>('/api/admin/categories', {
-      method: 'POST',
-      body: JSON.stringify({ name }),
-    }),
+    requestWithFallback<{ category: BlogCategory }>(
+      '/api/admin/categories',
+      {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      },
+      () => demoStore.createCategory(name)
+    ),
 
   renameCategory: (id: string, name: string) =>
-    request<{ category: BlogCategory }>(`/api/admin/categories/${encodeURIComponent(id)}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ name }),
-    }),
+    requestWithFallback<{ category: BlogCategory }>(
+      `/api/admin/categories/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ name }),
+      },
+      () => demoStore.renameCategory(id, name)
+    ),
 
   deleteCategory: (id: string) =>
-    request<{ ok: boolean }>(`/api/admin/categories/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+    requestWithFallback<{ ok: boolean }>(
+      `/api/admin/categories/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      () => demoStore.deleteCategory(id)
+    ),
 
   listPublicBlogs: (categorySlug?: string) => {
     const query =
       categorySlug && categorySlug !== 'all'
         ? `?category=${encodeURIComponent(categorySlug)}`
         : ''
-    return request<{ blogs: ManagedBlog[] }>(`/api/blogs${query}`)
+    return requestWithFallback<{ blogs: ManagedBlog[] }>(`/api/blogs${query}`, {}, () =>
+      demoStore.listPublicBlogs(categorySlug)
+    )
   },
 
-  listAdminBlogs: () => request<{ blogs: ManagedBlog[] }>('/api/admin/blogs'),
+  listAdminBlogs: () =>
+    requestWithFallback<{ blogs: ManagedBlog[] }>('/api/admin/blogs', {}, () =>
+      demoStore.listAdminBlogs()
+    ),
 
   createBlog: (payload: BlogSavePayload) =>
-    request<{ blog: ManagedBlog }>('/api/admin/blogs', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<{ blog: ManagedBlog }>(
+      '/api/admin/blogs',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      () => demoStore.createBlog(payload)
+    ),
 
   updateBlog: (id: string, payload: BlogSavePayload) =>
-    request<{ blog: ManagedBlog }>(`/api/admin/blogs/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    }),
+    requestWithFallback<{ blog: ManagedBlog }>(
+      `/api/admin/blogs/${encodeURIComponent(id)}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      () => demoStore.updateBlog(id, payload)
+    ),
 
   deleteBlog: (id: string) =>
-    request<{ ok: boolean }>(`/api/admin/blogs/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    }),
+    requestWithFallback<{ ok: boolean }>(
+      `/api/admin/blogs/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+      () => demoStore.deleteBlog(id)
+    ),
 
   uploadImage: async (file: File): Promise<UploadedImage> => {
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
@@ -214,10 +297,14 @@ export const adminApi = {
       reader.onerror = () => reject(new Error(`Failed to read "${file.name}".`))
       reader.readAsDataURL(file)
     })
-    const res = await request<{ image: UploadedImage }>('/api/admin/uploads', {
-      method: 'POST',
-      body: JSON.stringify({ filename: file.name, dataUrl }),
-    })
+    const res = await requestWithFallback<{ image: UploadedImage }>(
+      '/api/admin/uploads',
+      {
+        method: 'POST',
+        body: JSON.stringify({ filename: file.name, dataUrl }),
+      },
+      () => ({ image: demoStore.saveUploadedImage(file, dataUrl) })
+    )
     return res.image
   },
 }

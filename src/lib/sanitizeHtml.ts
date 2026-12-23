@@ -27,9 +27,12 @@ const ALLOWED_ATTRS: Record<string, Set<string>> = {
   img: new Set(['src', 'alt', 'title']),
 }
 
-function isSafeUrl(url: string, allowRelative = true): boolean {
+function isSafeUrl(url: string, allowRelative = true, allowImageData = false): boolean {
   const trimmed = url.trim()
   if (!trimmed) return false
+  if (allowImageData && /^data:image\/(jpeg|png|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) {
+    return true
+  }
   if (allowRelative && (trimmed.startsWith('/') || trimmed.startsWith('#'))) {
     return !trimmed.startsWith('//')
   }
@@ -81,7 +84,7 @@ export function sanitizeHtml(input: string): string {
           if (name === 'href' && !isSafeUrl(attr.value, true)) {
             el.removeAttribute(attr.name)
           }
-          if (name === 'src' && !isSafeUrl(attr.value, true)) {
+          if (name === 'src' && !isSafeUrl(attr.value, true, tag === 'img')) {
             el.removeAttribute(attr.name)
           }
         }
