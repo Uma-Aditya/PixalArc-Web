@@ -18,25 +18,41 @@ const EXPLORE_PAGES = [
     num: '01',
     title: 'About',
     path: '/about',
+    meta: '4 companies · 2 hubs',
     desc: 'Our philosophy, operating rules, and the four-company ecosystem behind Pixel Arc.',
+    accent: 'yellow' as const,
   },
   {
     num: '02',
     title: 'Services',
     path: '/services',
-    desc: 'Six capabilities and 15 practices spanning AI agents, engineering, brand, and growth.',
+    meta: '6 capabilities · 15 practices',
+    desc: 'End-to-end systems spanning AI agents, software engineering, brand craft, and growth.',
+    accent: 'red' as const,
   },
   {
     num: '03',
     title: 'Work',
     path: '/work',
-    desc: 'Selected client scope across Crystal Decors, SLV Scaffolding, River Express, and GrayMatter.',
+    meta: '12 industries · selected scope',
+    desc: 'Client scope across Crystal Decors, SLV Scaffolding, River Express, and GrayMatter.',
+    accent: 'yellow' as const,
   },
   {
     num: '04',
     title: 'Process',
     path: '/process',
-    desc: 'How our dedicated 5 to 6 person pods discover, architect, build, and own the loop.',
+    meta: '5–6 person pods · day 365',
+    desc: 'How one dedicated pod discovers, architects, builds, and owns the entire loop.',
+    accent: 'red' as const,
+  },
+  {
+    num: '05',
+    title: 'Blogs',
+    path: '/blogs',
+    meta: 'Journal · AI, architecture & GEO',
+    desc: 'Field notes, practical guides, and technical perspectives on building that lasts.',
+    accent: 'yellow' as const,
   },
 ]
 
@@ -126,6 +142,33 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
           start: 'top top',
           end: 'bottom top',
           scrub: true,
+        },
+      })
+
+      gsap.from('.explore-lead', {
+        y: 30,
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+        scrollTrigger: {
+          trigger: '.explore-section',
+          scroller,
+          start: 'top 80%',
+        },
+      })
+
+      gsap.from('.explore-row-inner', {
+        y: 28,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.07,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+        scrollTrigger: {
+          trigger: '.explore-index',
+          scroller,
+          start: 'top 82%',
         },
       })
 
@@ -268,64 +311,145 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
       {/* 2. SCROLL MASK SHOWCASE (right after Hero & Preloader) */}
       <ScrollMask scrollContainerRef={scrollContainerRef} />
 
-      {/* 3. EXPLORE DEDICATED PAGES DIRECTORY */}
-      <section className="bg-[#11110F] text-[#FFFFFF] py-[12vw] sm:py-[7vw]">
-        <div className="layout-grid mb-10 items-center">
-          <div className="col-span-6 sm:col-span-8 flex items-center gap-2 text-small">
-            <span className="eyebrow-sq" />
-            <h2 className="text-small font-medium m-0">explore pixelarc</h2>
+      {/* 3. EXPLORE PIXEL ARC — SWISS EDITORIAL TYPOGRAPHIC INDEX */}
+      <section className="explore-section bg-[#11110F] text-[#FFFFFF] py-[16vw] sm:py-[9vw] relative overflow-x-clip">
+        {/* Top Meta Bar */}
+        <div className="layout-grid items-center pb-6 sm:pb-8">
+          <div className="col-span-6 sm:col-span-6 flex items-center gap-2.5 text-small">
+            <span className="eyebrow-sq" aria-hidden="true" />
+            <h2 className="text-small font-medium m-0 tracking-[-0.03em]">explore pixelarc</h2>
           </div>
-          <div className="col-span-6 sm:col-span-4 flex sm:justify-end">
-            <span className="extra-small-text text-[#FFFFFF]/55 uppercase tracking-wider">
-              Build. Attract. Convert. Retain. Scale.
+          <div className="col-span-6 sm:col-span-6 flex sm:justify-end mt-3 sm:mt-0">
+            <span className="extra-small-text text-[#FFFFFF]/45 uppercase tracking-[0.14em]">
+              Build · Attract · Convert · Retain · Scale
             </span>
           </div>
         </div>
 
-        <div className="layout-grid gap-y-6">
-          {EXPLORE_PAGES.map((page, idx) => (
-            <Link
-              key={page.path}
-              to={page.path}
-              className="col-span-6 sm:col-span-6 p-6 sm:p-8 rounded-[6px] bg-[#161614] border border-[#FFFFFF]/10 hover:border-[#FFD83D] transition-colors no-underline text-[#FFFFFF] group flex flex-col justify-between min-h-[200px]"
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  className={`text-small font-medium ${
-                    idx % 2 === 1 ? 'text-[#D81B38]' : 'text-[#FFD83D]'
-                  }`}
-                >
-                  {page.num}
-                </span>
-                <span className="text-small text-[#FFFFFF]/40 group-hover:text-[#FFD83D] group-hover:translate-x-1 transition-all">
-                  →
-                </span>
-              </div>
-              <div className="mt-8">
-                <h3 className="text-medium font-normal m-0">{page.title}</h3>
-                <p className="text-body text-[#FFFFFF]/70 mt-2 m-0">{page.desc}</p>
-              </div>
-            </Link>
-          ))}
+        {/* Editorial Lead Statement */}
+        <div className="layout-grid pb-[10vw] sm:pb-[5.5vw] items-end gap-y-5">
+          <div className="explore-lead col-span-6 sm:col-span-8">
+            <p className="text-[9.5vw] sm:text-[4.8vw] leading-[0.96] tracking-[-0.045em] font-normal m-0 text-[#FFFFFF]">
+              Five disciplines.
+              <br />
+              One <span className="text-[#FFD83D]">connected</span> index<span className="text-[#D81B38]">.</span>
+            </p>
+          </div>
+          <div className="explore-lead col-span-6 sm:col-span-4 flex sm:justify-end">
+            <p className="text-body text-[#FFFFFF]/55 m-0 max-w-[30ch] sm:text-right">
+              No siloed decks or scattered vendors. Select a chapter to see how the system fits together.
+            </p>
+          </div>
+        </div>
 
-          {/* 05 Blogs Banner */}
-          <Link
-            to="/blogs"
-            className="col-span-6 sm:col-span-12 p-6 sm:p-8 rounded-[6px] bg-[#161614] border border-[#FFFFFF]/10 hover:border-[#D81B38] transition-colors no-underline text-[#FFFFFF] group flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-          >
-            <div>
-              <span className="text-small font-medium text-[#FFD83D]">05 · Blogs &amp; Journal</span>
-              <h3 className="text-medium font-normal mt-2 mb-1">
-                Field notes on AI agents, software architecture, and GEO.
-              </h3>
-              <p className="text-body text-[#FFFFFF]/65 m-0">
-                Read our latest guides and technical perspectives.
-              </p>
-            </div>
-            <span className="text-medium text-[#D81B38] group-hover:translate-x-1 transition-transform shrink-0">
-              Read blogs →
-            </span>
-          </Link>
+        {/* Full-Width Architectural Ledger Index (no cards, no images) */}
+        <div className="explore-index group/index border-t border-[#FFFFFF]/14">
+          {EXPLORE_PAGES.map((page) => {
+            const isRed = page.accent === 'red'
+            return (
+              <Link
+                key={page.path}
+                to={page.path}
+                className="group relative block no-underline text-[#FFFFFF] border-b border-[#FFFFFF]/14 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover/index:opacity-35 md:hover:!opacity-100 focus-visible:!opacity-100 focus-visible:outline-none"
+              >
+                {/* Bottom Accent Sweep Hairline */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 ${
+                    isRed ? 'bg-[#D81B38]' : 'bg-[#FFD83D]'
+                  }`}
+                />
+
+                {/* Subtle Full-Bleed Surface Tint on Hover */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[#FFFFFF]/[0.025] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                />
+
+                <div className="explore-row-inner layout-grid relative z-10 items-baseline sm:items-center py-7 sm:py-[2.6vw] gap-y-3">
+                  {/* Index Number */}
+                  <div className="col-span-1 sm:col-span-1 flex items-center">
+                    <span
+                      className={`text-xs sm:text-[0.95vw] font-medium tabular-nums tracking-[0.06em] transition-colors duration-300 ${
+                        isRed
+                          ? 'text-[#D81B38]'
+                          : 'text-[#FFD83D]'
+                      }`}
+                    >
+                      {page.num}
+                    </span>
+                  </div>
+
+                  {/* Display Chapter Title */}
+                  <div className="col-span-4 sm:col-span-5">
+                    <h3 className="text-[10vw] sm:text-[4.6vw] font-normal leading-[0.94] tracking-[-0.045em] m-0 text-[#FFFFFF] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2 sm:group-hover:translate-x-4">
+                      {page.title}
+                    </h3>
+                  </div>
+
+                  {/* Mobile Arrow */}
+                  <div className="col-span-1 sm:hidden flex justify-end self-center">
+                    <span
+                      aria-hidden="true"
+                      className={`text-xl leading-none transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 ${
+                        isRed ? 'text-[#D81B38]' : 'text-[#FFD83D]'
+                      }`}
+                    >
+                      ↗
+                    </span>
+                  </div>
+
+                  {/* Editorial Summary & Micro Meta */}
+                  <div className="col-span-5 col-start-2 sm:col-span-4 sm:col-start-auto flex flex-col gap-1.5">
+                    <p className="text-body text-[#FFFFFF]/65 m-0 max-w-[38ch] transition-colors duration-300 group-hover:text-[#FFFFFF]/90">
+                      {page.desc}
+                    </p>
+                    <span className="extra-small-text uppercase tracking-[0.12em] text-[#FFFFFF]/35 transition-colors duration-300 group-hover:text-[#FFFFFF]/60">
+                      {page.meta}
+                    </span>
+                  </div>
+
+                  {/* Desktop Directional Cue */}
+                  <div className="hidden sm:flex sm:col-span-2 items-center justify-end gap-3">
+                    <span className="extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/0 -translate-x-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#FFFFFF]/70 group-hover:translate-x-0 group-focus-visible:text-[#FFFFFF]/70 group-focus-visible:translate-x-0">
+                      Explore
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`w-[2.6vw] h-[2.6vw] min-w-[36px] min-h-[36px] max-w-[46px] max-h-[46px] rounded-[2px] border border-[#FFFFFF]/15 flex items-center justify-center text-lg leading-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isRed
+                          ? 'group-hover:bg-[#D81B38] group-hover:border-[#D81B38] group-hover:text-[#FFFFFF]'
+                          : 'group-hover:bg-[#FFD83D] group-hover:border-[#FFD83D] group-hover:text-[#11110F]'
+                      }`}
+                    >
+                      <span className="transition-transform duration-300 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]">
+                        ↗
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
+
+        {/* Bottom Index Colophon */}
+        <div className="layout-grid items-center pt-6 sm:pt-8 gap-y-3">
+          <div className="col-span-3 sm:col-span-4 extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/40 tabular-nums">
+            01 — 05 Index
+          </div>
+          <div className="hidden sm:block sm:col-span-4 text-center extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/35">
+            Hyderabad · Cape Town
+          </div>
+          <div className="col-span-3 sm:col-span-4 flex justify-end">
+            <Link
+              to="/contact"
+              className="extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/70 hover:text-[#FFD83D] no-underline link-underline transition-colors min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5"
+            >
+              <span>Start a project</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -376,9 +500,8 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
               return (
                 <div
                   key={item.id}
-                  className={`faq-row transition-colors duration-200 hover:bg-[#11110F]/[0.03] ${
-                    isOpen ? 'is-open' : ''
-                  }`}
+                  className={`faq-row transition-colors duration-200 hover:bg-[#11110F]/[0.03] ${isOpen ? 'is-open' : ''
+                    }`}
                 >
                   <button
                     type="button"
