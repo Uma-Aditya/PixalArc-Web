@@ -10,6 +10,7 @@ const publicDir = path.join(rootDir, 'public')
 
 const DEFAULT_SITE_URL = 'https://pixelarc.co.in'
 const siteUrl = (process.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '')
+const isPreviewBuild = process.env.VERCEL_ENV === 'preview'
 const buildTimestamp = new Date().toISOString()
 
 function escapeAttr(val) {
@@ -115,6 +116,10 @@ async function main() {
       .replace(
         /<meta name="description" content="[^"]*"\s*\/?>/,
         `<meta name="description" content="${escapeAttr(entry.description)}" />`
+      )
+      .replace(
+        /<meta name="robots" content="[^"]*"\s*\/?>/,
+        `<meta name="robots" content="${isPreviewBuild ? 'noindex, nofollow' : entry.robots || 'index, follow'}" />`
       )
       .replace('<!--ssr-head-->', headTags)
       .replace(
