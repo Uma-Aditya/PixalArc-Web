@@ -13,6 +13,7 @@ import { FixedHeader } from './components/Header'
 import { Footer } from './components/Footer'
 import { MusicPlayerPanel } from './components/MusicPlayerPanel'
 import { SeoMeta } from './components/SeoMeta'
+import { PreloaderGate } from './components/preloader/PreloaderGate'
 import { HomePage } from './pages/HomePage'
 import { AboutPage } from './pages/AboutPage'
 import { ServicesPage } from './pages/ServicesPage'
@@ -29,12 +30,21 @@ const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default:
 export function AppShell() {
   const location = useLocation()
   const navType = useNavigationType()
+  const stageRef = useRef<HTMLDivElement | null>(null)
   const lenisRef = useRef<Lenis | null>(null)
 
   const [headerVisible, setHeaderVisible] = useState(true)
   const [headerDark, setHeaderDark] = useState(location.pathname === '/process')
   const [activeSection, setActiveSection] = useState(location.pathname === '/' ? 'hero' : '')
   const [playerOpen, setPlayerOpen] = useState(false)
+  // Render the intro in the initial SSR markup so it covers the homepage from
+  // the first paint, rather than appearing after hydration.
+  const [showPreloader, setShowPreloader] = useState(location.pathname === '/')
+
+  // Show the intro again whenever the user navigates back to the homepage.
+  useEffect(() => {
+    setShowPreloader(location.pathname === '/')
+  }, [location.pathname])
 
   // Lazy-load Lenis smooth scroll on native document scroll after idle
   useEffect(() => {
@@ -133,11 +143,18 @@ export function AppShell() {
     setActiveSection(section)
   }, [])
 
+  const handlePreloaderComplete = useCallback(() => {
+    setShowPreloader(false)
+  }, [])
+
   return (
     <>
       <SeoMeta />
+      {showPreloader && (
+        <PreloaderGate stageRef={stageRef} onComplete={handlePreloaderComplete} />
+      )}
 
-      <div className="min-h-dvh w-full">
+      <div ref={stageRef} className="min-h-dvh w-full">
         <FilmGrainCanvas />
 
         <FixedHeader
