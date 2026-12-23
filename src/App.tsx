@@ -41,14 +41,7 @@ function AppShell() {
   const [headerDark, setHeaderDark] = useState(false)
   const [activeSection, setActiveSection] = useState('hero')
   const [playerOpen, setPlayerOpen] = useState(false)
-  const [showPreloader, setShowPreloader] = useState(() => {
-    if (location.pathname !== '/') return false
-    try {
-      return window.sessionStorage.getItem('pixelarc_intro_seen') !== '1'
-    } catch {
-      return true
-    }
-  })
+  const [showPreloader, setShowPreloader] = useState(() => location.pathname === '/')
 
   // Only run Lenis smooth-scroll RAF once the preloader has exited (improves INP & initial interaction)
   useEffect(() => {
@@ -117,11 +110,6 @@ function AppShell() {
   }, [])
 
   const handlePreloaderComplete = useCallback(() => {
-    try {
-      window.sessionStorage.setItem('pixelarc_intro_seen', '1')
-    } catch {
-      // Ignore storage errors in private browsing
-    }
     setShowPreloader(false)
     if (mainRef.current) {
       mainRef.current.scrollTop = 0
