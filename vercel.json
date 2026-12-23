@@ -2,7 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": false,
   "redirects": [
+    { "source": "/blog/", "destination": "/blogs", "permanent": true },
     { "source": "/blog", "destination": "/blogs", "permanent": true },
+    { "source": "/insights/", "destination": "/blogs", "permanent": true },
     { "source": "/insights", "destination": "/blogs", "permanent": true }
   ],
   "rewrites": [
@@ -56,6 +58,18 @@
     },
     {
       "source": "/apple-touch-icon.png",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/icon-192.png",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/icon-512.png",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400, must-revalidate" }
       ]

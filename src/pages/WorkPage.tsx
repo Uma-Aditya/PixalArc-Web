@@ -17,9 +17,9 @@ import {
 import { MainButton } from '../components/MainButton'
 import BranchedMenu, { type BranchedMenuItem } from '../components/BranchedMenu'
 import { WORK_CARDS } from '../data/pixelarcData'
+import { getImageProps } from '../lib/imageMeta'
 
 interface WorkPageProps {
-  scrollContainerRef: React.RefObject<HTMLElement | null>
   onHeaderStateChange: (visible: boolean, isDark: boolean, activeSection?: string) => void
 }
 
@@ -195,7 +195,7 @@ const INDUSTRY_MENU_ITEMS: BranchedMenuItem[] = INDUSTRY_GROUPS.map((group) => (
   }),
 }))
 
-export function WorkPage({ scrollContainerRef, onHeaderStateChange }: WorkPageProps) {
+export function WorkPage({ onHeaderStateChange }: WorkPageProps) {
   const workCardRefs = useRef<(HTMLDivElement | null)[]>([])
   const [activeIndustryKey, setActiveIndustryKey] = useState<string | null>('schools')
 
@@ -209,15 +209,12 @@ export function WorkPage({ scrollContainerRef, onHeaderStateChange }: WorkPagePr
   }, [onHeaderStateChange])
 
   useEffect(() => {
-    const scroller = scrollContainerRef.current
-    if (!scroller) return
-
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) return
 
     const onScroll = () => {
-      const scrollTop = scroller.scrollTop
-      const maxScroll = Math.max(1, scroller.scrollHeight - window.innerHeight)
+      const scrollTop = window.scrollY
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       const rawProgress = Math.max(0, Math.min(1, scrollTop / Math.min(maxScroll, 1400)))
 
       workCardRefs.current.forEach((card, idx) => {
@@ -240,13 +237,13 @@ export function WorkPage({ scrollContainerRef, onHeaderStateChange }: WorkPagePr
     }
 
     onScroll()
-    scroller.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
-      scroller.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [scrollContainerRef])
+  }, [])
 
   return (
     <div className="bg-[#FFFFFF] text-[#11110F] pt-[24vw] sm:pt-[11vw]">
@@ -310,10 +307,8 @@ export function WorkPage({ scrollContainerRef, onHeaderStateChange }: WorkPagePr
               className="work-card absolute w-[50vw] sm:w-[35vw] aspect-[16/10] rounded-[6px] overflow-hidden shadow-[0_30px_80px_rgba(17,17,15,0.28)] bg-[#11110F] text-[#FFFFFF]"
             >
               <img
-                src={card.image}
+                {...getImageProps(card.image, '(max-width: 639px) 50vw, 35vw')}
                 alt={card.client}
-                width={1344}
-                height={756}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover opacity-85"

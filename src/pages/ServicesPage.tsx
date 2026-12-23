@@ -21,11 +21,13 @@ import {
 import { MainButton } from '../components/MainButton'
 import BranchedMenu, { type BranchedMenuItem } from '../components/BranchedMenu'
 import { SERVICES_LIST } from '../data/pixelarcData'
+import { getImageProps } from '../lib/imageMeta'
 
-gsap.registerPlugin(ScrollTrigger)
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 interface ServicesPageProps {
-  scrollContainerRef: React.RefObject<HTMLElement | null>
   onHeaderStateChange: (visible: boolean, isDark: boolean, activeSection?: string) => void
 }
 
@@ -232,7 +234,7 @@ const MENU_ITEMS: BranchedMenuItem[] = ARCHITECTURE_UNITS.map((unit) => ({
   }),
 }))
 
-export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: ServicesPageProps) {
+export function ServicesPage({ onHeaderStateChange }: ServicesPageProps) {
   const [activeServiceIdx, setActiveServiceIdx] = useState(0)
   const [activePracticeKey, setActivePracticeKey] = useState<string | null>(
     'ai-agent-transformation'
@@ -271,9 +273,6 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
   }, [activeServiceIdx])
 
   useEffect(() => {
-    const scroller = scrollContainerRef.current
-    if (!scroller) return
-
     const onScroll = () => {
       if (
         window.innerWidth >= 640 &&
@@ -297,17 +296,17 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
       ScrollTrigger.update()
     }
 
-    scroller.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) {
-      return () => scroller.removeEventListener('scroll', onScroll)
+      return () => window.removeEventListener('scroll', onScroll)
     }
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
 
-      // Desktop flanking photo parallax (unchanged)
+      // Desktop flanking photo parallax
       mm.add('(min-width: 640px)', () => {
         gsap.fromTo(
           '.service-parallax-left',
@@ -317,7 +316,6 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
             ease: 'none',
             scrollTrigger: {
               trigger: '#services-stage',
-              scroller,
               start: 'top bottom',
               end: 'bottom top',
               scrub: true,
@@ -332,7 +330,6 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
             ease: 'none',
             scrollTrigger: {
               trigger: '#services-stage',
-              scroller,
               start: 'top bottom',
               end: 'bottom top',
               scrub: true,
@@ -358,7 +355,6 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                 ease: 'none',
                 scrollTrigger: {
                   trigger: card,
-                  scroller,
                   start: 'top bottom',
                   end: 'bottom top',
                   scrub: true,
@@ -378,7 +374,6 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                 ease: 'none',
                 scrollTrigger: {
                   trigger: cards[idx + 1],
-                  scroller,
                   start: 'top 90%',
                   end: 'top 18%',
                   scrub: true,
@@ -394,7 +389,6 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                   ease: 'none',
                   scrollTrigger: {
                     trigger: cards[idx + 1],
-                    scroller,
                     start: 'top 90%',
                     end: 'top 18%',
                     scrub: true,
@@ -411,9 +405,9 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
 
     return () => {
       ctx.revert()
-      scroller.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', onScroll)
     }
-  }, [scrollContainerRef])
+  }, [])
 
   return (
     <div ref={rootRef} className="bg-[#FFFFFF] text-[#11110F] pt-[24vw] sm:pt-[11vw]">
@@ -421,8 +415,10 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
       <section className="layout-grid items-center mb-[6vw]">
         <div className="col-span-4 sm:col-span-6 flex items-center gap-2 text-small">
           <span className="eyebrow-sq" aria-hidden="true" />
-          <h1 className="text-small font-medium m-0 tracking-[-0.03em]">
-            <span className="sr-only">Services — AI, Engineering, Brand &amp; Growth</span>
+          <h1
+            aria-label="Services — AI, Engineering, Brand & Growth"
+            className="text-small font-medium m-0 tracking-[-0.03em]"
+          >
             <span aria-hidden="true">how may we help?</span>
           </h1>
         </div>
@@ -441,6 +437,7 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
             return (
               <div
                 key={service.id}
+                id={`mobile-${service.id}`}
                 className="service-mobile-card layout-grid sticky"
                 style={{
                   top: `calc(88px + ${idx * 10}px)`,
@@ -504,10 +501,8 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                     }`}
                   >
                     <img
-                      src={service.leftImage}
+                      {...getImageProps(service.leftImage, '92vw')}
                       alt={service.leftCaption}
-                      width={1152}
-                      height={864}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
                       className="service-mobile-card-img w-full h-full object-cover will-change-transform"
@@ -551,10 +546,9 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                   style={{ transform: 'rotate(-5deg)' }}
                 >
                   <img
-                    src={activeService.leftImage}
+                    {...getImageProps(activeService.leftImage, '25vw')}
                     alt={activeService.leftCaption}
-                    width={1152}
-                    height={864}
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -576,6 +570,7 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                 return (
                   <div
                     key={service.id}
+                    id={service.id}
                     ref={(el) => {
                       serviceItemRefs.current[idx] = el
                     }}
@@ -608,10 +603,9 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                   style={{ transform: 'rotate(5deg)' }}
                 >
                   <img
-                    src={activeService.rightImage}
+                    {...getImageProps(activeService.rightImage, '25vw')}
                     alt={activeService.rightCaption}
-                    width={1152}
-                    height={864}
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>

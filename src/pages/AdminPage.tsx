@@ -15,9 +15,15 @@ interface AdminPageProps {
   onHeaderStateChange: (visible: boolean, isDark: boolean, activeSection?: string) => void
 }
 
+const ADMIN_API_ENABLED = import.meta.env.DEV || import.meta.env.VITE_ENABLE_BLOG_API === 'true'
+
 export function AdminPage({ onHeaderStateChange }: AdminPageProps) {
-  const [authChecked, setAuthChecked] = useState(false)
-  const [backendError, setBackendError] = useState<string | null>(null)
+  const [authChecked, setAuthChecked] = useState(!ADMIN_API_ENABLED)
+  const [backendError, setBackendError] = useState<string | null>(
+    ADMIN_API_ENABLED
+      ? null
+      : 'Admin backend is not connected on this host. Configure the API server to sign in and manage content.'
+  )
   const [currentAdmin, setCurrentAdmin] = useState<AdminAccount | null>(null)
   const [activeTab, setActiveTab] = useState<AdminTab>('blogs')
 
@@ -68,6 +74,7 @@ export function AdminPage({ onHeaderStateChange }: AdminPageProps) {
   }, [])
 
   useEffect(() => {
+    if (!ADMIN_API_ENABLED) return
     let active = true
     adminApi
       .getSession()

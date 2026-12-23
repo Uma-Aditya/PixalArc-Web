@@ -22,6 +22,4 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /api/
 
-Content-Signal: search=yes, ai-input=yes, ai-train=no
-
 Sitemap: https://pixelarc.co.in/sitemap.xml

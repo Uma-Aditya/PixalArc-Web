@@ -12,11 +12,13 @@ import {
 import { MainButton } from '../components/MainButton'
 import BranchedMenu, { type BranchedMenuItem } from '../components/BranchedMenu'
 import { PROCESS_STEPS } from '../data/pixelarcData'
+import { getImageProps } from '../lib/imageMeta'
 
-gsap.registerPlugin(ScrollTrigger)
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 interface ProcessPageProps {
-  scrollContainerRef: React.RefObject<HTMLElement | null>
   onHeaderStateChange: (visible: boolean, isDark: boolean, activeSection?: string) => void
 }
 
@@ -150,7 +152,7 @@ const ENGAGEMENT_MENU_ITEMS: BranchedMenuItem[] = ENGAGEMENT_PHASES.map((phase) 
   }),
 }))
 
-export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: ProcessPageProps) {
+export function ProcessPage({ onHeaderStateChange }: ProcessPageProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
   const [activeStepKey, setActiveStepKey] = useState<string | null>('first-call')
 
@@ -164,9 +166,6 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
   }, [onHeaderStateChange])
 
   useEffect(() => {
-    const scroller = scrollContainerRef.current
-    if (!scroller) return
-
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) return
 
@@ -174,7 +173,7 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
       const mm = gsap.matchMedia()
       const rows = gsap.utils.toArray<HTMLElement>('.process-row')
 
-      // Desktop layout & animations (unchanged)
+      // Desktop layout & animations
       mm.add('(min-width: 768px)', () => {
         rows.forEach((row, idx) => {
           const imgEl = row.querySelector('.process-img')
@@ -190,7 +189,6 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
                 ease: 'none',
                 scrollTrigger: {
                   trigger: row,
-                  scroller,
                   start: 'top bottom',
                   end: 'bottom top',
                   scrub: true,
@@ -208,7 +206,6 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
                 ease: 'none',
                 scrollTrigger: {
                   trigger: rows[idx + 1],
-                  scroller,
                   start: 'top 85%',
                   end: 'top 20%',
                   scrub: true,
@@ -235,7 +232,6 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
                 ease: 'none',
                 scrollTrigger: {
                   trigger: row,
-                  scroller,
                   start: 'top bottom',
                   end: 'bottom top',
                   scrub: true,
@@ -254,7 +250,6 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
                 ease: 'none',
                 scrollTrigger: {
                   trigger: rows[idx + 1],
-                  scroller,
                   start: 'top 90%',
                   end: 'top 18%',
                   scrub: true,
@@ -269,7 +264,7 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
     }, rootRef)
 
     return () => ctx.revert()
-  }, [scrollContainerRef])
+  }, [])
 
   return (
     <div ref={rootRef} className="bg-[#11110F] text-[#FFFFFF] pt-[24vw] sm:pt-[11vw]">
@@ -323,10 +318,8 @@ export function ProcessPage({ scrollContainerRef, onHeaderStateChange }: Process
                 <div className="sm:col-span-7">
                   <div className="w-full aspect-[16/9] rounded-[4px] overflow-hidden bg-[#1B1B18]">
                     <img
-                      src={step.image}
+                      {...getImageProps(step.image, '(max-width: 639px) 92vw, 55vw')}
                       alt={step.title}
-                      width={1344}
-                      height={756}
                       loading="lazy"
                       decoding="async"
                       className="process-img w-full h-full object-cover will-change-transform"

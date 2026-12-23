@@ -1,11 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { MainButton } from './MainButton'
+import { getImageProps } from '../lib/imageMeta'
 
-interface ScrollMaskProps {
-  scrollContainerRef: React.RefObject<HTMLElement | null>
-}
-
-export function ScrollMask({ scrollContainerRef }: ScrollMaskProps) {
+export function ScrollMask() {
   const trackRef = useRef<HTMLElement | null>(null)
   const mediaLayerRef = useRef<HTMLDivElement | null>(null)
   const imgRef = useRef<HTMLImageElement | null>(null)
@@ -13,13 +10,12 @@ export function ScrollMask({ scrollContainerRef }: ScrollMaskProps) {
   const endTextRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    const scroller = scrollContainerRef.current
     const track = trackRef.current
     const mediaLayer = mediaLayerRef.current
     const img = imgRef.current
     const introText = introTextRef.current
     const endText = endTextRef.current
-    if (!scroller || !track || !mediaLayer || !img || !introText || !endText) return
+    if (!track || !mediaLayer || !img || !introText || !endText) return
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReduced) {
@@ -32,10 +28,9 @@ export function ScrollMask({ scrollContainerRef }: ScrollMaskProps) {
 
     const update = () => {
       const rect = track.getBoundingClientRect()
-      const scrollerRect = scroller.getBoundingClientRect()
-      const viewH = scrollerRect.height || window.innerHeight
+      const viewH = window.innerHeight
       const totalTravel = Math.max(1, track.offsetHeight - viewH)
-      const scrolledIn = scrollerRect.top - rect.top
+      const scrolledIn = -rect.top
       const progress = Math.max(0, Math.min(1, scrolledIn / totalTravel))
 
       const isMobile = window.innerWidth < 768
@@ -62,13 +57,13 @@ export function ScrollMask({ scrollContainerRef }: ScrollMaskProps) {
     }
 
     update()
-    scroller.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('scroll', update, { passive: true })
     window.addEventListener('resize', update)
     return () => {
-      scroller.removeEventListener('scroll', update)
+      window.removeEventListener('scroll', update)
       window.removeEventListener('resize', update)
     }
-  }, [scrollContainerRef])
+  }, [])
 
   return (
     <section
@@ -85,10 +80,8 @@ export function ScrollMask({ scrollContainerRef }: ScrollMaskProps) {
         >
           <img
             ref={imgRef}
-            src="/images/pod-review.webp"
+            {...getImageProps('/images/pod-review.webp', '100vw')}
             alt="Pixel Arc engineering and creative pod reviewing a live product launch"
-            width={1344}
-            height={756}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover will-change-transform"

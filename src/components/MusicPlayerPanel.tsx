@@ -88,6 +88,7 @@ export function MusicPlayerPanel({ isOpen, onClose }: MusicPlayerPanelProps) {
   return (
     <aside
       aria-hidden={!isOpen}
+      inert={!isOpen}
       data-lenis-prevent=""
       className={`side-panel mediaplayer-grid fixed top-0 right-0 z-[200] h-dvh w-full sm:w-[360px] bg-[#FFFFFF] text-[#11110F] border-l border-[#11110F]/10 shadow-2xl flex flex-col justify-between p-6 transition-transform duration-300 ease-out ${
         isOpen ? 'translate-x-0 pointer-events-auto' : 'translate-x-full pointer-events-none'
