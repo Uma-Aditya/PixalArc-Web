@@ -64,8 +64,9 @@ export const SITE_INFO = {
   whatsappHref:
     'https://wa.me/917993338071?text=Hello%20Pixel%20Arc%2C%20I%20would%20like%20to%20talk%20about%20a%20project.',
   linkedin: 'https://www.linkedin.com/company/pixel-arc-digital/',
+  // TODO: Confirm official Instagram handle (pixelarcdigital vs pixelarc on live pixelarc.co.in)
   instagram: 'https://www.instagram.com/pixelarcdigital/',
-  youtube: 'https://www.youtube.com/@pixelarcdigital',
+  // TODO: Removed broken YouTube URL (https://www.youtube.com/@pixelarcdigital returned HTTP 404). Add confirmed URL when available.
   x: 'https://x.com/pixelarcdigital',
   facebook: 'https://www.facebook.com/pixelarcdigital/',
   copyright: '© 2026 PIXEL ARC DIGITAL INNOVATIONS',
@@ -263,6 +264,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'faq-7',
     question: 'Where are your teams located?',
+    // TODO: Confirm Hyderabad street address/PIN (500081 vs live 500084) and Cape Town street address
     answer:
       'Our primary innovation hub and 25+ open roles are in Hyderabad, India (Jayabheri Silicon Towers, Hitech City), alongside our office in Cape Town, South Africa.',
   },

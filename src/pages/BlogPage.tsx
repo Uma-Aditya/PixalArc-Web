@@ -10,6 +10,7 @@ import {
   type UploadedImage,
 } from '../lib/adminApi'
 import { sanitizeHtml } from '../lib/sanitizeHtml'
+import { SITE_URL } from '../lib/siteConfig'
 
 interface DisplayBlogPost extends Omit<BlogPost, 'categoryKey'> {
   categoryKey: string
@@ -122,7 +123,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
       existing?.remove()
       return
     }
-    const baseUrl = window.location.origin
+    const baseUrl = SITE_URL
     const postUrl = `${baseUrl}/blogs/${activePost.slug}`
     const imageUrl = activePost.image.startsWith('http')
       ? activePost.image

@@ -13,23 +13,23 @@
 - **Pyramid Innovations:** Talent, enablement, and engineering training.
 
 ## Key Pages
-- [Home](https://website-redesign-pixelarc-jfzs.vercel.app/): Studio overview, connected ecosystem, and FAQs.
-- [About](https://website-redesign-pixelarc-jfzs.vercel.app/about): Philosophy, operating rules, and the four-company ecosystem.
-- [Services](https://website-redesign-pixelarc-jfzs.vercel.app/services): 6 core capabilities and 15 specialist practices across Units A–E.
-- [Work](https://website-redesign-pixelarc-jfzs.vercel.app/work): Selected client scope (Crystal Decors, SLV Scaffolding, River Express Trading, Gray Matter Technologies) across 12 industries.
-- [Process](https://website-redesign-pixelarc-jfzs.vercel.app/process): 6-step engagement flow from first call to day 365.
-- [Blogs](https://website-redesign-pixelarc-jfzs.vercel.app/blogs): Practical articles on engineering, AI automation, GEO/AEO, and connected sales growth.
-- [Contact](https://website-redesign-pixelarc-jfzs.vercel.app/contact): Start a project conversation.
+- [Home](https://pixelarc.co.in/): Studio overview, connected ecosystem, and FAQs.
+- [About](https://pixelarc.co.in/about): Philosophy, operating rules, and the four-company ecosystem.
+- [Services](https://pixelarc.co.in/services): 6 core capabilities and 15 specialist practices across Units A–E.
+- [Work](https://pixelarc.co.in/work): Selected client scope (Crystal Decors, SLV Scaffolding, River Express Trading, Gray Matter Technologies) across 12 industries.
+- [Process](https://pixelarc.co.in/process): 6-step engagement flow from first call to day 365.
+- [Blogs](https://pixelarc.co.in/blogs): Practical articles on engineering, AI automation, GEO/AEO, and connected sales growth.
+- [Contact](https://pixelarc.co.in/contact): Start a project conversation.
 
 ## Featured Articles
-- [Why a website launch is only the beginning](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/website-launch-is-only-the-beginning)
-- [Making your business visible in AI answers](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/making-your-business-visible-in-ai-answers)
-- [From enquiry to customer: connecting your sales process](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/from-enquiry-to-customer)
-- [Design systems that survive handoff to engineering](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/design-systems-that-survive-handoff)
-- [Practical AI automation without black-box risk](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/practical-ai-automation-without-black-box-risk)
-- [Replacing fragile spreadsheets without halting operations](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/replacing-fragile-spreadsheets)
+- [Why a website launch is only the beginning](https://pixelarc.co.in/blogs/website-launch-is-only-the-beginning)
+- [Making your business visible in AI answers](https://pixelarc.co.in/blogs/making-your-business-visible-in-ai-answers)
+- [From enquiry to customer: connecting your sales process](https://pixelarc.co.in/blogs/from-enquiry-to-customer)
+- [Design systems that survive handoff to engineering](https://pixelarc.co.in/blogs/design-systems-that-survive-handoff)
+- [Practical AI automation without black-box risk](https://pixelarc.co.in/blogs/practical-ai-automation-without-black-box-risk)
+- [Replacing fragile spreadsheets without halting operations](https://pixelarc.co.in/blogs/replacing-fragile-spreadsheets)
 
 ## Optional
-- [Privacy Policy](https://website-redesign-pixelarc-jfzs.vercel.app/privacy)
-- [Terms of Use](https://website-redesign-pixelarc-jfzs.vercel.app/terms)
-- [Sitemap](https://website-redesign-pixelarc-jfzs.vercel.app/sitemap.xml)
+- [Privacy Policy](https://pixelarc.co.in/privacy)
+- [Terms of Use](https://pixelarc.co.in/terms)
+- [Sitemap](https://pixelarc.co.in/sitemap.xml)

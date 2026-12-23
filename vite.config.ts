@@ -1,10 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const SITE_URL = 'https://website-redesign-pixelarc-jfzs.vercel.app'
+const DEFAULT_SITE_URL = 'https://pixelarc.co.in'
 
 interface StaticRouteMeta {
   route: string
@@ -162,24 +162,37 @@ function escapeAttr(val: string): string {
   return val.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-function prerenderRoutesPlugin(): Plugin {
+function prerenderRoutesPlugin(siteUrl: string): Plugin {
   const buildTimestamp = new Date().toISOString()
   return {
     name: 'prerender-route-metadata',
     transformIndexHtml(html) {
-      return html.replace(
-        /<meta property="og:updated_time" content="[^"]*"\s*\/?>/,
-        `<meta property="og:updated_time" content="${buildTimestamp}" />`
-      )
+      return html
+        .replaceAll(DEFAULT_SITE_URL, siteUrl)
+        .replace(
+          /<meta property="og:updated_time" content="[^"]*"\s*\/?>/,
+          `<meta property="og:updated_time" content="${buildTimestamp}" />`
+        )
     },
     closeBundle() {
       const distDir = path.resolve(process.cwd(), 'dist')
+      const publicDir = path.resolve(process.cwd(), 'public')
       const baseHtmlPath = path.join(distDir, 'index.html')
       if (!fs.existsSync(baseHtmlPath)) return
       const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8')
 
+      // Keep dist/sitemap.xml, dist/robots.txt, and dist/llms.txt aligned with the single SITE_URL
+      for (const fileName of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
+        const srcFile = path.join(publicDir, fileName)
+        const destFile = path.join(distDir, fileName)
+        if (fs.existsSync(srcFile)) {
+          const content = fs.readFileSync(srcFile, 'utf8').replaceAll(DEFAULT_SITE_URL, siteUrl)
+          fs.writeFileSync(destFile, content, 'utf8')
+        }
+      }
+
       for (const meta of STATIC_ROUTES) {
-        const fullUrl = `${SITE_URL}${meta.route}`
+        const fullUrl = `${siteUrl}${meta.route}`
         const isBlogPost = meta.route.startsWith('/blogs/')
         const safeTitle = escapeAttr(meta.title)
         const safeDesc = escapeAttr(meta.description)
@@ -229,12 +242,12 @@ function prerenderRoutesPlugin(): Plugin {
             '@type': 'BreadcrumbList',
             itemListElement: isBlogPost
               ? [
-                  { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-                  { '@type': 'ListItem', position: 2, name: 'Blogs', item: `${SITE_URL}/blogs` },
+                  { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+                  { '@type': 'ListItem', position: 2, name: 'Blogs', item: `${siteUrl}/blogs` },
                   { '@type': 'ListItem', position: 3, name: meta.breadcrumbName, item: fullUrl },
                 ]
               : [
-                  { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+                  { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
                   { '@type': 'ListItem', position: 2, name: meta.breadcrumbName, item: fullUrl },
                 ],
           },
@@ -248,18 +261,18 @@ function prerenderRoutesPlugin(): Plugin {
             url: fullUrl,
             mainEntityOfPage: fullUrl,
             datePublished: meta.articleDate || buildTimestamp.slice(0, 10),
-            image: `${SITE_URL}${meta.articleImage || '/images/hero-flatlay.webp'}`,
+            image: `${siteUrl}${meta.articleImage || '/images/hero-flatlay.webp'}`,
             author: {
               '@type': 'Organization',
               name: 'Pixel Arc Digital Innovations',
-              url: `${SITE_URL}/`,
+              url: `${siteUrl}/`,
             },
             publisher: {
               '@type': 'Organization',
               name: 'Pixel Arc Digital Innovations',
               logo: {
                 '@type': 'ImageObject',
-                url: `${SITE_URL}/apple-touch-icon.png`,
+                url: `${siteUrl}/apple-touch-icon.png`,
                 width: 180,
                 height: 180,
               },
@@ -278,53 +291,115 @@ function prerenderRoutesPlugin(): Plugin {
         fs.writeFileSync(path.join(outDir, 'index.html'), html, 'utf8')
       }
 
-      // Emit static 404.html so Vercel returns HTTP 404 for unknown routes & blog slugs
-      const notFoundHtml = baseHtml
-        .replace(/<title>[\s\S]*?<\/title>/, '<title>Page Not Found | Pixel Arc Digital Innovations</title>')
-        .replace(
-          /<meta name="description" content="[^"]*"\s*\/?>/,
-          '<meta name="description" content="The page you requested could not be found." />'
-        )
-        .replace(
-          /<meta name="robots" content="[^"]*"\s*\/?>/,
-          '<meta name="robots" content="noindex, nofollow" />'
-        )
-        .replace(/<h1>[\s\S]*?<\/h1>/, '<h1>Page not found</h1>')
-      fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8')
+      const buildNoindexShell = (
+        title: string,
+        description: string,
+        heading: string,
+        bodyCopy: string
+      ) =>
+        baseHtml
+          .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(title)}</title>`)
+          .replace(
+            /<meta name="description" content="[^"]*"\s*\/?>/,
+            `<meta name="description" content="${escapeAttr(description)}" />`
+          )
+          .replace(
+            /<meta name="robots" content="[^"]*"\s*\/?>/,
+            '<meta name="robots" content="noindex, nofollow" />'
+          )
+          .replace(/\s*<link rel="canonical"[^>]*\/?>/gi, '')
+          .replace(/\s*<link rel="alternate" hreflang="[^"]*"[^>]*\/?>/gi, '')
+          .replace(/\s*<meta property="og:url"[^>]*\/?>/gi, '')
+          .replace(
+            /<meta property="og:title" content="[^"]*"\s*\/?>/,
+            `<meta property="og:title" content="${escapeAttr(title)}" />`
+          )
+          .replace(
+            /<meta property="og:description" content="[^"]*"\s*\/?>/,
+            `<meta property="og:description" content="${escapeAttr(description)}" />`
+          )
+          .replace(
+            /<meta name="twitter:title" content="[^"]*"\s*\/?>/,
+            `<meta name="twitter:title" content="${escapeAttr(title)}" />`
+          )
+          .replace(
+            /<meta name="twitter:description" content="[^"]*"\s*\/?>/,
+            `<meta name="twitter:description" content="${escapeAttr(description)}" />`
+          )
+          .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, '')
+          .replace(/\s*<link rel="preload" as="image"[^>]*\/?>/gi, '')
+          .replace(
+            /<body>[\s\S]*?<\/body>/i,
+            `<body>\n  <div id="root">\n    <main style="max-width:640px;margin:0 auto;padding:64px 24px;font-family:'DM Sans',system-ui,-apple-system,sans-serif;">\n      <h1>${escapeAttr(heading)}</h1>\n      <p>${escapeAttr(bodyCopy)}</p>\n    </main>\n  </div>\n</body>`
+          )
+
+      // Emit static 404.html with noindex, no canonical, no og:url, and no structured data
+      fs.writeFileSync(
+        path.join(distDir, '404.html'),
+        buildNoindexShell(
+          'Page Not Found | Pixel Arc Digital Innovations',
+          'The page you requested could not be found.',
+          'Page not found',
+          'The page you requested does not exist or may have moved.'
+        ),
+        'utf8'
+      )
+
+      // Emit dedicated /admin/index.html with noindex, nofollow and no homepage metadata or schema
+      const adminDir = path.join(distDir, 'admin')
+      fs.mkdirSync(adminDir, { recursive: true })
+      fs.writeFileSync(
+        path.join(adminDir, 'index.html'),
+        buildNoindexShell(
+          'Admin Portal | Pixel Arc Digital Innovations',
+          'Internal administration portal for Pixel Arc Digital Innovations.',
+          'Admin Portal',
+          'Sign in required to access the Pixel Arc Digital Innovations administration portal.'
+        ),
+        'utf8'
+      )
     },
   }
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), prerenderRoutesPlugin()],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (
-            id.includes('node_modules/react') ||
-            id.includes('node_modules/react-dom') ||
-            id.includes('node_modules/react-router')
-          ) {
-            return 'react-vendor'
-          }
-          if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis')) {
-            return 'motion-vendor'
-          }
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const siteUrl = (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '')
+
+  return {
+    define: {
+      __SITE_URL__: JSON.stringify(siteUrl),
+    },
+    plugins: [react(), tailwindcss(), prerenderRoutesPlugin(siteUrl)],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (
+              id.includes('node_modules/react') ||
+              id.includes('node_modules/react-dom') ||
+              id.includes('node_modules/react-router')
+            ) {
+              return 'react-vendor'
+            }
+            if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis')) {
+              return 'motion-vendor'
+            }
+          },
         },
       },
     },
-  },
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:3001',
-        changeOrigin: false,
-      },
-      '/uploads': {
-        target: 'http://127.0.0.1:3001',
-        changeOrigin: false,
+    server: {
+      proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:3001',
+          changeOrigin: false,
+        },
+        '/uploads': {
+          target: 'http://127.0.0.1:3001',
+          changeOrigin: false,
+        },
       },
     },
-  },
+  }
 })

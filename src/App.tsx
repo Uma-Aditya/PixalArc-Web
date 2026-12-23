@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
 import { FilmGrainCanvas } from './components/FilmGrainCanvas'
 import { FixedHeader } from './components/Header'
@@ -205,11 +205,11 @@ function AppShell() {
               />
               <Route
                 path="/insights"
-                element={<BlogPage onHeaderStateChange={handleHeaderState} />}
+                element={<Navigate to="/blogs" replace />}
               />
               <Route
                 path="/blog"
-                element={<BlogPage onHeaderStateChange={handleHeaderState} />}
+                element={<Navigate to="/blogs" replace />}
               />
               <Route
                 path="/contact"

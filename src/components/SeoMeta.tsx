@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-
-const FALLBACK_BASE_URL = 'https://website-redesign-pixelarc-jfzs.vercel.app'
+import { SITE_URL } from '../lib/siteConfig'
 
 interface RouteSeo {
   title: string
@@ -42,18 +41,6 @@ const ROUTE_SEO: Record<string, RouteSeo> = {
     canonicalPath: '/process',
   },
   '/blogs': {
-    title: 'Blogs & Journal | Pixel Arc Digital Innovations',
-    description:
-      'Practical insights on AI automation, software engineering, GEO/AEO search visibility, brand craft, and connected sales growth.',
-    canonicalPath: '/blogs',
-  },
-  '/blog': {
-    title: 'Blogs & Journal | Pixel Arc Digital Innovations',
-    description:
-      'Practical insights on AI automation, software engineering, GEO/AEO search visibility, brand craft, and connected sales growth.',
-    canonicalPath: '/blogs',
-  },
-  '/insights': {
     title: 'Blogs & Journal | Pixel Arc Digital Innovations',
     description:
       'Practical insights on AI automation, software engineering, GEO/AEO search visibility, brand craft, and connected sales growth.',
@@ -115,32 +102,50 @@ export function SeoMeta() {
   useEffect(() => {
     const knownSeo = ROUTE_SEO[pathname]
     const isBlogPostRoute = pathname.startsWith('/blogs/')
-    const baseUrl =
-      typeof window !== 'undefined' && window.location.origin.startsWith('http')
-        ? window.location.origin
-        : FALLBACK_BASE_URL
+    const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/')
+    const isPreviewHost =
+      typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
+    const baseUrl = SITE_URL
+
+    const removeIndexableTags = () => {
+      document.querySelector('link[rel="canonical"]')?.remove()
+      document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
+      document.querySelector('meta[property="og:url"]')?.remove()
+      document.getElementById('pixelarc-breadcrumb-jsonld')?.remove()
+    }
 
     if (!knownSeo && !isBlogPostRoute) {
       document.title = 'Page Not Found | Pixel Arc Digital Innovations'
       setMetaTag('name', 'robots', 'noindex, nofollow')
       setMetaTag('name', 'description', 'The page you requested could not be found.')
-      document.getElementById('pixelarc-breadcrumb-jsonld')?.remove()
+      setMetaTag('property', 'og:title', 'Page Not Found | Pixel Arc Digital Innovations')
+      setMetaTag('property', 'og:description', 'The page you requested could not be found.')
+      setMetaTag('name', 'twitter:title', 'Page Not Found | Pixel Arc Digital Innovations')
+      setMetaTag('name', 'twitter:description', 'The page you requested could not be found.')
+      removeIndexableTags()
       document.documentElement.removeAttribute('data-route')
       return
     }
 
     const seo = knownSeo || ROUTE_SEO['/blogs']
     const fullUrl = `${baseUrl}${seo.canonicalPath}`
+    const robotsValue = isAdminRoute || isPreviewHost ? 'noindex, nofollow' : seo.robots || 'index, follow'
 
     document.title = seo.title
     setMetaTag('name', 'description', seo.description)
-    setMetaTag('name', 'robots', seo.robots || 'index, follow')
+    setMetaTag('name', 'robots', robotsValue)
     setMetaTag('property', 'og:title', seo.title)
     setMetaTag('property', 'og:description', seo.description)
-    setMetaTag('property', 'og:url', fullUrl)
     setMetaTag('name', 'twitter:title', seo.title)
     setMetaTag('name', 'twitter:description', seo.description)
 
+    if (isAdminRoute) {
+      removeIndexableTags()
+      document.documentElement.removeAttribute('data-route')
+      return
+    }
+
+    setMetaTag('property', 'og:url', fullUrl)
     setLinkTag('canonical', fullUrl)
     setLinkTag('alternate', fullUrl, 'en')
     setLinkTag('alternate', fullUrl, 'en-IN')
@@ -156,7 +161,7 @@ export function SeoMeta() {
     // Dynamic BreadcrumbList JSON-LD on inner routes (skips /admin and /blogs/:slug which sets its own)
     const bcId = 'pixelarc-breadcrumb-jsonld'
     const existingBc = document.getElementById(bcId)
-    if (pathname === '/' || pathname === '/admin' || pathname.startsWith('/blogs/')) {
+    if (pathname === '/' || pathname.startsWith('/blogs/')) {
       existingBc?.remove()
       return
     }
@@ -166,8 +171,6 @@ export function SeoMeta() {
       '/work': 'Work',
       '/process': 'Process',
       '/blogs': 'Blogs',
-      '/blog': 'Blogs',
-      '/insights': 'Blogs',
       '/contact': 'Contact',
       '/privacy': 'Privacy Policy',
       '/terms': 'Terms of Use',
