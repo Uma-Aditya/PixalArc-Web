@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './preloader.css';
 import BackgroundParticles from './BackgroundParticles';
-import PixelCharacter from './PixelCharacter';
 import PixelTrail from './PixelTrail';
 import ParticleExplosion from './ParticleExplosion';
-import BrandLogo from './BrandLogo';
 import Reflection from './Reflection';
 import {
+  COMPILED_SPRITES,
+  GRID_SIZE,
   clamp01,
   easeInOutCubic,
   easeInOutSine,
@@ -17,16 +17,11 @@ import {
 const TIMELINE_DURATION = 7.0;
 const PLAYBACK_SPEED = 1.5;
 const ANIMATION_END_TIME = 4.65;
-const POST_ANIMATION_DELAY_MS = 500;
+const POST_ANIMATION_DELAY_MS = 450;
 const COMPLETE_TIME =
   ANIMATION_END_TIME + (POST_ANIMATION_DELAY_MS / 1000) * PLAYBACK_SPEED;
 const WORDMARK_TRACKING_EM = -0.03;
 
-/**
- * Measures the exact rendered width-to-fontSize ratio of "PIXELARC" using the
- * currently loaded font (Montserrat 900 or any system fallback), ensuring zero
- * clipping and pixel-exact horizontal centering on every device and network state.
- */
 function measureWordmarkWidthRatio() {
   if (typeof document === 'undefined') return 5.16;
   const canvas = document.createElement('canvas');
@@ -41,18 +36,10 @@ function measureWordmarkWidthRatio() {
   return Number.isFinite(ratio) && ratio > 3.5 ? ratio : 5.16;
 }
 
-/**
- * Computes exact lockup geometry for every viewport size (320px portrait phones
- * through 4K ultrawide displays), preserving the reference 16:9 composition
- * proportions without ever clipping or allowing horizontal overflow.
- */
 function computeLayout(width, height, widthRatio = 5.16) {
   const isPortrait = height > width * 1.08;
   const sideMarginRatio = width < 480 ? 0.05 : width < 768 ? 0.06 : 0.075;
   const maxWidthByViewport = width * (1 - sideMarginRatio * 2);
-
-  // Maintain exact reference frame 00:07 horizontal proportions:
-  // char (0.184) + gap (0.048) + wordmark (0.708) + dotGap (0.018) + dot (0.042) = 1.000
   const maxWidthByHeight = isPortrait ? height * 0.85 : height * 1.52;
   const lockupWidth = Math.max(250, Math.min(maxWidthByViewport, maxWidthByHeight, 1720));
 
@@ -61,21 +48,17 @@ function computeLayout(width, height, widthRatio = 5.16) {
   const dotSize = Math.max(8, lockupWidth * 0.041);
   const dotGap = Math.max(4, lockupWidth * 0.018);
 
-  // Fit fontSize cleanly to the measured font width ratio
   const wordmarkTargetWidth = lockupWidth - charSize - charGap - dotGap - dotSize;
   const fontSize = Math.max(16, Math.min(wordmarkTargetWidth / widthRatio, charSize * 0.86));
   const actualWordmarkWidth = fontSize * widthRatio;
   const actualTotalWidth = charSize + charGap + actualWordmarkWidth + dotGap + dotSize;
-
-  // Center the ACTUAL measured lockup dead-center horizontally
   const lockupLeft = (width - actualTotalWidth) / 2;
 
-  // Floor horizon line sits right under the character's bottom edge
   const floorY = isPortrait
     ? Math.round(height * 0.56)
     : Math.round(Math.min(height * 0.652, height * 0.5 + charSize * 0.54));
 
-  const reflectionBlur = Math.max(1.1, Math.min(2.8, width / 680));
+  const reflectionBlur = Math.max(1.1, Math.min(2.6, width / 720));
 
   return {
     width,
@@ -93,57 +76,35 @@ function computeLayout(width, height, widthRatio = 5.16) {
   };
 }
 
-/**
- * Computes exact deterministic animation state for time `t` (in real seconds).
- *
- * Choreography:
- * 1. 0.00s – 0.32s : Dark atmospheric opening
- * 2. 0.32s – 2.68s : Brisk (1.5x feel) chomp travel from left strictly up to the
- *                    END of PIXELARC (exact yellow-dot position), eating every dot cleanly
- * 3. 2.68s – 3.00s : Smooth cushioned pause at the end of PIXELARC
- * 4. 3.00s – 4.65s : Smooth, slow, luxurious reverse glide back to the left home,
- *                    literally unveiling PIXELARC out of his open mouth with delicate
- *                    drifting square pixel particles, leaving the slashed yellow circle behind
- * 5. 4.30s – 6.25s : Slow silky diagonal specular sheen sweep across "ARC"
- * 6. 6.25s+        : Rock-steady final lockup hold
- */
 function sampleAnimation(t, layout) {
-  const { width, lockupLeft, lockupWidth, charSize, charGap, dotSize, dotGap } = layout;
+  const { lockupLeft, lockupWidth, charSize, charGap, dotSize, dotGap } = layout;
   const lockCenterX = lockupLeft + charSize * 0.5;
   const wordmarkLeft = lockupLeft + charSize + charGap;
   const wordmarkTextWidth = lockupWidth - charSize - charGap - dotGap - dotSize;
   const endOfLogoX = lockupLeft + lockupWidth - dotSize * 0.5;
 
-  // Phase 1 -> 2 traveling Pac-Man horizontal position (stops right at the end of PIXELARC!)
   const getTravelCenterX = (time) => {
     const startX = -charSize * 0.72;
     const stopX = endOfLogoX - charSize * 0.14;
     if (time < 0.32) return startX;
     if (time < 2.68) {
-      // Crisp 1.5x-paced forward chomp glide easing gently to a stop right at end of PIXELARC
       const p = clamp01((time - 0.32) / 2.36);
       const shaped = p < 0.8 ? p * 1.05 : 0.84 + easeOutCubic((p - 0.8) / 0.2) * 0.16;
       return lerp(startX, stopX, clamp01(shaped));
     }
-    if (time < 3.0) {
-      return stopX;
-    }
+    if (time < 3.0) return stopX;
     if (time < 4.65) {
-      // Slow, smooth, cinematic glide back to the left home position
       const p = easeInOutCubic(clamp01((time - 3.0) / 1.65));
       return lerp(stopX, lockCenterX, p);
     }
     return lockCenterX;
   };
 
-  // Character pose, scale, horizontal position, opacity, fracture
   let charVisible = true;
   let charCenterX = lockCenterX;
   let charScale = 1;
   let charPose = 'lockup';
-  let charFracture = 0;
   let charOpacity = 1;
-  let glowIntensity = 1;
 
   if (t < 0.32) {
     charVisible = false;
@@ -151,37 +112,25 @@ function sampleAnimation(t, layout) {
   } else if (t < 2.68) {
     charCenterX = getTravelCenterX(t);
     charOpacity = Math.min(1, (t - 0.32) / 0.22);
-    // Crisp brisk arcade chomp cycle matching 1.5x forward pace
     const chompSeq = ['open', 'mid', 'closed', 'mid'];
-    const idx = Math.floor(t * 7.2) % chompSeq.length;
-    charPose = chompSeq[idx];
+    charPose = chompSeq[Math.floor(t * 7.2) % chompSeq.length];
     charScale = 0.96;
-    glowIntensity = 1.04;
   } else if (t < 3.0) {
-    // Gentle cushioned arrival at the exact end of PIXELARC
     charCenterX = getTravelCenterX(t);
     const beat = clamp01((t - 2.68) / 0.32);
     charPose = beat < 0.45 ? 'mid' : 'open';
     charScale = 0.96 + Math.sin(beat * Math.PI) * 0.05;
-    glowIntensity = 1.08 + Math.sin(beat * Math.PI) * 0.24;
   } else if (t < 4.65) {
-    // Smooth, slow glide leftward revealing PIXELARC right out of his open mouth
     const p = easeInOutCubic(clamp01((t - 3.0) / 1.65));
     charCenterX = getTravelCenterX(t);
     charScale = lerp(0.98, 1.0, p);
     charPose = p < 0.82 ? 'open' : p < 0.93 ? 'mid' : 'lockup';
-    charFracture = 0;
-    glowIntensity = lerp(1.22, 0.94, p);
   } else {
-    // Final rock-steady lockup
     charCenterX = lockCenterX;
     charScale = 1.0;
     charPose = 'lockup';
-    charFracture = 0;
-    glowIntensity = 0.88 + 0.06 * Math.sin(t * 1.4);
   }
 
-  // Wordmark PIXELARC reveal synchronized right-to-left directly to Pac-Man's open mouth!
   let logoReveal = 0;
   if (t >= 3.0 && t < 4.65) {
     const mouthRightX = charCenterX + charSize * 0.34;
@@ -191,22 +140,17 @@ function sampleAnimation(t, layout) {
     logoReveal = 1;
   }
 
-  // Slow, silky diagonal glossy specular sheen sweeping across "ARC"
   let sheenProgress = 0.16;
   if (t < 3.6) {
     sheenProgress = 0.14;
   } else if (t < 5.35) {
-    const p = easeInOutSine(clamp01((t - 3.6) / 1.75));
-    sheenProgress = lerp(0.14, 0.86, p);
+    sheenProgress = lerp(0.14, 0.86, easeInOutSine(clamp01((t - 3.6) / 1.75)));
   } else if (t < 6.85) {
-    const p = easeInOutSine(clamp01((t - 5.35) / 1.5));
-    sheenProgress = lerp(0.86, 0.30, p);
+    sheenProgress = lerp(0.86, 0.3, easeInOutSine(clamp01((t - 5.35) / 1.5)));
   } else {
-    sheenProgress = 0.30;
+    sheenProgress = 0.3;
   }
 
-  // Small yellow gaming detail dot remains cleanly where Pac-Man ate the last dot
-  // at the end of PIXELARC, slowly sharpening its diagonal dark cut
   let dotProgress = 0;
   if (t >= 2.78 && t < 4.45) {
     dotProgress = easeOutCubic(clamp01((t - 2.78) / 1.67));
@@ -214,14 +158,11 @@ function sampleAnimation(t, layout) {
     dotProgress = 1;
   }
 
-  // Very gentle warm golden bloom right as Pac-Man reaches the end of PIXELARC and begins revealing
   let flashOpacity = 0;
   if (t >= 2.65 && t <= 3.75) {
-    const p = (t - 2.65) / 1.1;
-    flashOpacity = Math.sin(clamp01(p) * Math.PI) * 0.34;
+    flashOpacity = Math.sin(clamp01((t - 2.65) / 1.1) * Math.PI) * 0.34;
   }
 
-  // Ambient yellow glow following the character smoothly throughout
   const ambientOpacity =
     t < 0.25
       ? 0
@@ -233,14 +174,11 @@ function sampleAnimation(t, layout) {
 
   return {
     getTravelCenterX,
-    endOfLogoX,
     charVisible,
     charCenterX,
     charScale,
     charPose,
-    charFracture,
     charOpacity,
-    glowIntensity,
     logoReveal,
     sheenProgress,
     dotProgress,
@@ -249,6 +187,11 @@ function sampleAnimation(t, layout) {
   };
 }
 
+/**
+ * Pure GPU-composited, zero-React-re-render 60/120fps preloader animation.
+ * React renders the DOM once; every frame mutates refs directly with
+ * translate3d / scale / opacity / clip-path so there is zero reconciliation lag.
+ */
 export default function LogoAnimation({ onComplete, paused = false }) {
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== 'undefined' ? window.innerWidth : 1280,
@@ -262,7 +205,6 @@ export default function LogoAnimation({ onComplete, paused = false }) {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  // Re-measure wordmark once webfont finishes loading so centering stays pixel-exact
   useEffect(() => {
     if (typeof document === 'undefined' || !document.fonts?.ready) return undefined;
     let active = true;
@@ -279,16 +221,32 @@ export default function LogoAnimation({ onComplete, paused = false }) {
   const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
-  const [, setTick] = useState(0);
   const [runId, setRunId] = useState(0);
 
-  // Responsive viewport measurement
+  // Direct DOM refs (zero React re-renders during playback!)
+  const glowRef = useRef(null);
+  const flashRef = useRef(null);
+  const fgCharWrapRef = useRef(null);
+  const reflCharWrapRef = useRef(null);
+  const fgPathRef = useRef(null);
+  const fgEyeRef = useRef(null);
+  const reflPathRef = useRef(null);
+  const reflEyeRef = useRef(null);
+  const fgLogoWrapRef = useRef(null);
+  const reflLogoWrapRef = useRef(null);
+  const fgLogoTextRef = useRef(null);
+  const reflLogoTextRef = useRef(null);
+  const fgArcRef = useRef(null);
+  const reflArcRef = useRef(null);
+  const fgDotRef = useRef(null);
+  const reflDotRef = useRef(null);
+  const fgSlitRef = useRef(null);
+  const reflSlitRef = useRef(null);
+  const lastPoseRef = useRef('');
+
   useEffect(() => {
     const handleResize = () => {
-      setViewport({
-        width: window.innerWidth,
-        height: window.innerHeight
-      });
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
     };
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleResize);
@@ -298,7 +256,6 @@ export default function LogoAnimation({ onComplete, paused = false }) {
     };
   }, []);
 
-  // Respect prefers-reduced-motion
   useEffect(() => {
     if (!window.matchMedia) return undefined;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -312,14 +269,104 @@ export default function LogoAnimation({ onComplete, paused = false }) {
     [viewport.width, viewport.height, widthRatio]
   );
 
-  // Deterministic timeline loop (holds cleanly at final logo frame; pauses immediately on exit)
+  const getCharX = useCallback(
+    (t) => sampleAnimation(t, layout).getTravelCenterX(t),
+    [layout]
+  );
+
+  // Imperative 60/120fps frame writer (bypasses React reconciliation completely)
+  const applyFrame = useCallback(
+    (t) => {
+      const anim = sampleAnimation(t, layout);
+      const charLeft = anim.charCenterX - layout.charSize * 0.5;
+      const charTransform = `translate3d(${charLeft.toFixed(2)}px, 0, 0) scale(${anim.charScale.toFixed(4)})`;
+      const charOpacity = anim.charVisible ? anim.charOpacity.toFixed(3) : '0';
+
+      if (fgCharWrapRef.current) {
+        fgCharWrapRef.current.style.transform = charTransform;
+        fgCharWrapRef.current.style.opacity = charOpacity;
+      }
+      if (reflCharWrapRef.current) {
+        reflCharWrapRef.current.style.transform = charTransform;
+        reflCharWrapRef.current.style.opacity = charOpacity;
+      }
+
+      if (anim.charPose !== lastPoseRef.current) {
+        lastPoseRef.current = anim.charPose;
+        const sprite = COMPILED_SPRITES[anim.charPose] || COMPILED_SPRITES.lockup;
+        if (fgPathRef.current) fgPathRef.current.setAttribute('d', sprite.path);
+        if (reflPathRef.current) reflPathRef.current.setAttribute('d', sprite.path);
+        const eyeDisplay = sprite.eye ? '' : 'none';
+        if (fgEyeRef.current) {
+          fgEyeRef.current.style.display = eyeDisplay;
+          if (sprite.eye) {
+            fgEyeRef.current.setAttribute('x', sprite.eye.x);
+            fgEyeRef.current.setAttribute('y', sprite.eye.y);
+          }
+        }
+        if (reflEyeRef.current) {
+          reflEyeRef.current.style.display = eyeDisplay;
+          if (sprite.eye) {
+            reflEyeRef.current.setAttribute('x', sprite.eye.x);
+            reflEyeRef.current.setAttribute('y', sprite.eye.y);
+          }
+        }
+      }
+
+      if (glowRef.current) {
+        glowRef.current.style.transform = `translate3d(${anim.charCenterX.toFixed(1)}px, ${(layout.floorY - layout.charSize * 0.45).toFixed(1)}px, 0) translate(-50%, -50%)`;
+        glowRef.current.style.opacity = anim.ambientOpacity.toFixed(3);
+      }
+
+      if (flashRef.current) {
+        flashRef.current.style.opacity = anim.flashOpacity.toFixed(3);
+      }
+
+      const showLogo = anim.logoReveal > 0.002;
+      const logoOpacity = showLogo ? '1' : '0';
+      const hiddenPct = Math.max(0, (1 - anim.logoReveal) * 100);
+      const clipPath =
+        anim.logoReveal >= 0.999 ? 'none' : `inset(-18% 0% -18% ${hiddenPct.toFixed(2)}%)`;
+
+      if (fgLogoWrapRef.current) fgLogoWrapRef.current.style.opacity = logoOpacity;
+      if (reflLogoWrapRef.current) reflLogoWrapRef.current.style.opacity = logoOpacity;
+      if (fgLogoTextRef.current) fgLogoTextRef.current.style.clipPath = clipPath;
+      if (reflLogoTextRef.current) reflLogoTextRef.current.style.clipPath = clipPath;
+
+      if (fgArcRef.current) {
+        const bgPos = (100 - anim.sheenProgress * 100).toFixed(1) + '% 0%';
+        fgArcRef.current.style.backgroundPosition = bgPos;
+        if (reflArcRef.current) reflArcRef.current.style.backgroundPosition = bgPos;
+      }
+
+      const dotOpacity = Math.max(0, Math.min(1, anim.dotProgress * 1.4)).toFixed(3);
+      const dotOffsetX = (1 - anim.dotProgress) * layout.dotSize * 0.35;
+      const dotScale = 0.72 + 0.28 * anim.dotProgress;
+      const dotTransform = `translate3d(${dotOffsetX.toFixed(2)}px, 0, 0) scale(${dotScale.toFixed(3)})`;
+      const slitOpacity = Math.max(0, Math.min(1, (anim.dotProgress - 0.28) / 0.65)).toFixed(3);
+
+      if (fgDotRef.current) {
+        fgDotRef.current.style.opacity = dotOpacity;
+        fgDotRef.current.style.transform = dotTransform;
+      }
+      if (reflDotRef.current) {
+        reflDotRef.current.style.opacity = dotOpacity;
+        reflDotRef.current.style.transform = dotTransform;
+      }
+      if (fgSlitRef.current) fgSlitRef.current.setAttribute('opacity', slitOpacity);
+      if (reflSlitRef.current) reflSlitRef.current.setAttribute('opacity', slitOpacity);
+    },
+    [layout]
+  );
+
+  // Native 60/120fps requestAnimationFrame loop with zero React state updates
   useEffect(() => {
-    if (paused) {
-      return undefined;
-    }
+    lastPoseRef.current = '';
+    if (paused) return undefined;
+
     if (reducedMotion) {
       timeRef.current = TIMELINE_DURATION;
-      setTick((n) => n + 1);
+      applyFrame(TIMELINE_DURATION);
       if (!completedRef.current) {
         completedRef.current = true;
         onCompleteRef.current?.();
@@ -330,38 +377,33 @@ export default function LogoAnimation({ onComplete, paused = false }) {
     startRef.current = performance.now();
     timeRef.current = 0;
     completedRef.current = false;
-    let rafId = 0;
-    let lastTick = 0;
+    applyFrame(0);
 
-    // Optional URL ?t= parameter useful for frame-by-frame visual QA
     const params = new URLSearchParams(window.location.search);
     const frozenParam = params.get('t');
     if (frozenParam !== null && !Number.isNaN(Number(frozenParam))) {
-      timeRef.current = Math.max(0, Number(frozenParam));
-      setTick((n) => n + 1);
+      const t = Math.max(0, Number(frozenParam));
+      timeRef.current = t;
+      applyFrame(t);
       return undefined;
     }
 
+    let rafId = 0;
     const frame = (now) => {
       const elapsed = ((now - startRef.current) / 1000) * PLAYBACK_SPEED;
       timeRef.current = elapsed;
+      applyFrame(elapsed);
       if (elapsed >= COMPLETE_TIME && !completedRef.current) {
         completedRef.current = true;
-        setTick((n) => n + 1);
         onCompleteRef.current?.();
         return;
-      }
-      // Throttle React reconciliation to ~30fps to cut main-thread INP pressure
-      if (now - lastTick >= 32) {
-        lastTick = now;
-        setTick((n) => n + 1);
       }
       rafId = requestAnimationFrame(frame);
     };
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [reducedMotion, runId, paused]);
+  }, [reducedMotion, runId, paused, applyFrame]);
 
   const replay = useCallback(() => {
     if (reducedMotion) return;
@@ -378,69 +420,151 @@ export default function LogoAnimation({ onComplete, paused = false }) {
     [replay]
   );
 
-  const currentTime = reducedMotion ? TIMELINE_DURATION : timeRef.current;
-  const anim = sampleAnimation(currentTime, layout);
-
-  const charLeft = anim.charCenterX - layout.charSize * 0.5;
   const wordmarkLeft = layout.lockupLeft + layout.charSize + layout.charGap;
   const wordmarkTopOffset = layout.charSize * 0.018;
+  const initialSprite = COMPILED_SPRITES.lockup;
 
-  const getCharX = useCallback(
-    (t) => sampleAnimation(t, layout).getTravelCenterX(t),
-    [layout]
-  );
-
-  // Shared lockup renderer used identically by foreground AND vertically flipped reflection
   const renderSceneContent = (isReflection) => (
     <div style={{ position: 'relative', width: '100%', height: `${layout.charSize}px` }}>
-      {anim.charVisible && (
+      <div
+        ref={isReflection ? reflCharWrapRef : fgCharWrapRef}
+        style={{
+          position: 'absolute',
+          left: 0,
+          bottom: 0,
+          width: `${layout.charSize}px`,
+          height: `${layout.charSize}px`,
+          transformOrigin: 'center bottom',
+          opacity: 0,
+          willChange: 'transform, opacity',
+          backfaceVisibility: 'hidden'
+        }}
+      >
         <div
           style={{
-            position: 'absolute',
-            left: `${charLeft.toFixed(2)}px`,
-            bottom: 0,
+            position: 'relative',
             width: `${layout.charSize}px`,
-            height: `${layout.charSize}px`,
-            transformOrigin: 'center bottom',
-            transform: `scale(${anim.charScale.toFixed(4)})`,
-            opacity: anim.charOpacity,
-            willChange: 'transform, left, opacity'
+            height: `${layout.charSize}px`
           }}
         >
-          <PixelCharacter
-            size={layout.charSize}
-            pose={anim.charPose}
-            fracture={isReflection ? 0 : anim.charFracture}
-            glowIntensity={anim.glowIntensity}
-            isReflection={isReflection}
-            showShadow={!isReflection}
-          />
+          {!isReflection && <div className="char-gpu-halo" aria-hidden="true" />}
+          {!isReflection && <div className="character-contact-shadow" />}
+          <svg
+            className="pixel-char-svg"
+            width={layout.charSize}
+            height={layout.charSize}
+            viewBox={`0 0 ${GRID_SIZE} ${GRID_SIZE}`}
+            shapeRendering="crispEdges"
+            role={isReflection ? undefined : 'img'}
+            aria-label={isReflection ? undefined : 'PIXELARC yellow pixel character'}
+          >
+            <path ref={isReflection ? reflPathRef : fgPathRef} d={initialSprite.path} fill="#ffe100" />
+            <rect
+              ref={isReflection ? reflEyeRef : fgEyeRef}
+              x={initialSprite.eye?.x ?? 6}
+              y={initialSprite.eye?.y ?? 2}
+              width="1"
+              height="1"
+              fill={isReflection ? 'rgba(8, 10, 12, 0.92)' : '#0d0f11'}
+            />
+          </svg>
         </div>
-      )}
+      </div>
 
-      {anim.logoReveal > 0.002 && (
+      <div
+        ref={isReflection ? reflLogoWrapRef : fgLogoWrapRef}
+        style={{
+          position: 'absolute',
+          left: `${wordmarkLeft.toFixed(2)}px`,
+          top: `${wordmarkTopOffset.toFixed(2)}px`,
+          height: `${layout.charSize}px`,
+          display: 'flex',
+          alignItems: 'center',
+          opacity: 0,
+          willChange: 'opacity'
+        }}
+      >
         <div
-          style={{
-            position: 'absolute',
-            left: `${wordmarkLeft.toFixed(2)}px`,
-            top: `${wordmarkTopOffset.toFixed(2)}px`,
-            height: `${layout.charSize}px`,
-            display: 'flex',
-            alignItems: 'center'
-          }}
+          className="wordmark-wrap"
+          style={{ gap: `${layout.dotGap}px` }}
+          aria-label={isReflection ? undefined : 'PIXELARC'}
         >
-          <BrandLogo
-            fontSize={layout.fontSize}
-            dotSize={layout.dotSize}
-            dotGap={layout.dotGap}
-            revealProgress={anim.logoReveal}
-            revealFrom="right"
-            sheenProgress={anim.sheenProgress}
-            dotProgress={anim.dotProgress}
-            isReflection={isReflection}
-          />
+          <span
+            ref={isReflection ? reflLogoTextRef : fgLogoTextRef}
+            className="wordmark-text"
+            style={{ fontSize: `${layout.fontSize}px` }}
+          >
+            <span
+              className="wordmark-pixel"
+              style={isReflection ? { textShadow: 'none' } : undefined}
+            >
+              PIXEL
+            </span>
+            <span
+              ref={isReflection ? reflArcRef : fgArcRef}
+              className="wordmark-arc"
+            >
+              ARC
+            </span>
+          </span>
+
+          <span
+            ref={isReflection ? reflDotRef : fgDotRef}
+            data-preloader-dot={!isReflection ? 'true' : undefined}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              alignSelf: 'flex-end',
+              marginBottom: `${Math.round(layout.fontSize * 0.04)}px`,
+              width: `${layout.dotSize}px`,
+              height: `${layout.dotSize}px`,
+              flexShrink: 0,
+              opacity: 0,
+              willChange: 'transform, opacity'
+            }}
+            aria-hidden="true"
+          >
+            <svg
+              className="arc-dot-svg"
+              width={layout.dotSize}
+              height={layout.dotSize}
+              viewBox="0 0 100 100"
+              style={{ filter: isReflection ? 'none' : undefined }}
+            >
+              <defs>
+                <linearGradient
+                  id={isReflection ? 'arcDotReflGrad' : 'arcDotGrad'}
+                  x1="18%"
+                  y1="12%"
+                  x2="85%"
+                  y2="88%"
+                >
+                  <stop offset="0%" stopColor="#fff058" />
+                  <stop offset="55%" stopColor="#ffe100" />
+                  <stop offset="100%" stopColor="#e2be00" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="50"
+                cy="50"
+                r="46"
+                fill={`url(#${isReflection ? 'arcDotReflGrad' : 'arcDotGrad'})`}
+              />
+              <rect
+                ref={isReflection ? reflSlitRef : fgSlitRef}
+                x="-6"
+                y="43"
+                width="112"
+                height="14"
+                rx="2"
+                fill={isReflection ? 'rgba(9, 11, 13, 0.92)' : '#121618'}
+                opacity="0"
+                transform="rotate(36 50 50)"
+              />
+            </svg>
+          </span>
         </div>
-      )}
+      </div>
     </div>
   );
 
@@ -459,31 +583,29 @@ export default function LogoAnimation({ onComplete, paused = false }) {
         floorY={layout.floorY}
         timeRef={timeRef}
         reducedMotion={reducedMotion}
+        paused={paused}
       />
 
-      {/* Ambient warm yellow halo following active character */}
       <div
+        ref={glowRef}
         className="ambient-yellow-glow"
         style={{
-          left: `${anim.charCenterX.toFixed(1)}px`,
-          top: `${(layout.floorY - layout.charSize * 0.45).toFixed(1)}px`,
+          left: 0,
+          top: 0,
           width: `${Math.round(layout.charSize * 2.5)}px`,
           height: `${Math.round(layout.charSize * 2.5)}px`,
-          opacity: anim.ambientOpacity
+          opacity: 0
         }}
         aria-hidden="true"
       />
 
-      {/* Subtle warm impact bloom during Stage 3 transition */}
-      {anim.flashOpacity > 0.005 && (
-        <div
-          className="impact-flash"
-          style={{ opacity: anim.flashOpacity }}
-          aria-hidden="true"
-        />
-      )}
+      <div
+        ref={flashRef}
+        className="impact-flash"
+        style={{ opacity: 0 }}
+        aria-hidden="true"
+      />
 
-      {/* Horizontal yellow square dotted trail up to end of PIXELARC + floor reflection */}
       <PixelTrail
         width={layout.width}
         height={layout.height}
@@ -495,9 +617,9 @@ export default function LogoAnimation({ onComplete, paused = false }) {
         timeRef={timeRef}
         getCharX={getCharX}
         reducedMotion={reducedMotion}
+        paused={paused}
       />
 
-      {/* Mirrored floor reflection synchronized exactly to the floor horizon plane */}
       <Reflection
         floorY={layout.floorY}
         charSize={layout.charSize}
@@ -508,7 +630,6 @@ export default function LogoAnimation({ onComplete, paused = false }) {
         {renderSceneContent(true)}
       </Reflection>
 
-      {/* Main foreground character + PIXELARC logo lockup */}
       <div
         style={{
           position: 'absolute',
@@ -523,7 +644,6 @@ export default function LogoAnimation({ onComplete, paused = false }) {
         {renderSceneContent(false)}
       </div>
 
-      {/* Square pixel disintegration particle explosion + chomp flecks */}
       <ParticleExplosion
         width={layout.width}
         height={layout.height}
@@ -534,6 +654,7 @@ export default function LogoAnimation({ onComplete, paused = false }) {
         timeRef={timeRef}
         getCharX={getCharX}
         reducedMotion={reducedMotion}
+        paused={paused}
       />
     </main>
   );
