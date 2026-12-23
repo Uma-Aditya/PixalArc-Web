@@ -108,38 +108,10 @@ export function Footer({ onBackToTop }: { onBackToTop: () => void }) {
           >
             <div>
               <ul role="list" className="space-y-2 text-small list-none p-0 m-0 pt-3 md:pt-0">
-                <li>
-                  <Link
-                    to="/services#ai-agents"
-                    className="text-[#FFFFFF] no-underline link-underline hover:text-[#FFD83D] transition-colors duration-200"
-                  >
-                    AI &amp; Agents
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/services#engineering"
-                    className="text-[#FFFFFF] no-underline link-underline hover:text-[#FFD83D] transition-colors duration-200"
-                  >
-                    Software Engineering
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/services#branding"
-                    className="text-[#FFFFFF] no-underline link-underline hover:text-[#FFD83D] transition-colors duration-200"
-                  >
-                    Brand &amp; Growth Studio
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/services#transform"
-                    className="text-[#FFFFFF] no-underline link-underline hover:text-[#FFD83D] transition-colors duration-200"
-                  >
-                    Business Transformation
-                  </Link>
-                </li>
+                <li>AI &amp; Agents</li>
+                <li>Software Engineering</li>
+                <li>Brand &amp; Growth Studio</li>
+                <li>Business Transformation</li>
               </ul>
             </div>
           </div>

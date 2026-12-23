@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { MainButton } from '../components/MainButton'
 import { ScrollMask } from '../components/ScrollMask'
 import { FAQ_ITEMS, HERO_MEDIA } from '../data/pixelarcData'
-import { getImageProps } from '../lib/imageMeta'
+
+gsap.registerPlugin(ScrollTrigger)
 
 interface HomePageProps {
+  scrollContainerRef: React.RefObject<HTMLElement | null>
   onHeaderStateChange: (visible: boolean, isDark: boolean, activeSection?: string) => void
 }
 
@@ -52,156 +56,169 @@ const EXPLORE_PAGES = [
   },
 ]
 
-export function HomePage({ onHeaderStateChange }: HomePageProps) {
+export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePageProps) {
   const [openFaqId, setOpenFaqId] = useState<string | null>('faq-0')
   const rootRef = useRef<HTMLDivElement | null>(null)
   const faqSectionRef = useRef<HTMLElement | null>(null)
   const preFooterRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
+    const scroller = scrollContainerRef.current
+    if (!scroller) return
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const updateOnScroll = () => {
-      const scrollTop = window.scrollY
+      const scrollTop = scroller.scrollTop
       const preFooterTop = preFooterRef.current?.offsetTop ?? 4200
       const inPreFooter = scrollTop >= preFooterTop - 80
 
       onHeaderStateChange(true, inPreFooter, scrollTop < 400 ? 'hero' : '')
+      ScrollTrigger.update()
     }
 
     updateOnScroll()
-    window.addEventListener('scroll', updateOnScroll, { passive: true })
+    scroller.addEventListener('scroll', updateOnScroll, { passive: true })
     window.addEventListener('resize', updateOnScroll)
 
     if (prefersReducedMotion) {
       return () => {
-        window.removeEventListener('scroll', updateOnScroll)
+        scroller.removeEventListener('scroll', updateOnScroll)
         window.removeEventListener('resize', updateOnScroll)
       }
     }
 
-    let cancelled = false
-    let cleanupGsap: (() => void) | null = null
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-letter', {
+        yPercent: 115,
+        rotate: 5,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.045,
+        ease: 'power4.out',
+        delay: 0.05,
+      })
 
-    const initMotion = async () => {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import('gsap'),
-        import('gsap/ScrollTrigger'),
-      ])
-      if (cancelled || !rootRef.current) return
-      gsap.registerPlugin(ScrollTrigger)
+      gsap.from('.hero-card', {
+        y: 70,
+        scale: 0.86,
+        opacity: 0,
+        duration: 1,
+        stagger: 0.12,
+        ease: 'power3.out',
+        delay: 0.25,
+      })
 
-      const ctx = gsap.context(() => {
-        // Gentle continuous ambient float on hero cards (never hides content or delays LCP)
-        gsap.to('.hero-card-float-a', {
-          y: -10,
-          duration: 3.2,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
-        gsap.to('.hero-card-float-b', {
-          y: 10,
-          duration: 3.8,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
+      gsap.to('.hero-card-float-a', {
+        y: -10,
+        duration: 3.2,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      })
+      gsap.to('.hero-card-float-b', {
+        y: 10,
+        duration: 3.8,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      })
 
-        gsap.to('.hero-cards-wrap', {
-          y: -60,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        })
+      gsap.from('.hero-bottom-item', {
+        y: 26,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.12,
+        ease: 'power3.out',
+        delay: 0.45,
+      })
 
-        gsap.from('.explore-lead', {
-          y: 30,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power3.out',
-          clearProps: 'opacity,transform',
-          scrollTrigger: {
-            trigger: '.explore-section',
-            start: 'top 80%',
-          },
-        })
+      gsap.to('.hero-cards-wrap', {
+        y: -60,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#hero',
+          scroller,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
 
-        gsap.from('.explore-row-inner', {
-          y: 28,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.07,
-          ease: 'power3.out',
-          clearProps: 'opacity,transform',
-          scrollTrigger: {
-            trigger: '.explore-index',
-            start: 'top 82%',
-          },
-        })
+      gsap.from('.explore-lead', {
+        y: 30,
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+        scrollTrigger: {
+          trigger: '.explore-section',
+          scroller,
+          start: 'top 80%',
+        },
+      })
 
-        gsap.from('.faq-row', {
-          y: 24,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.06,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '.faq-list-wrap',
-            start: 'top 82%',
-          },
-        })
+      gsap.from('.explore-row-inner', {
+        y: 28,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.07,
+        ease: 'power3.out',
+        clearProps: 'opacity,transform',
+        scrollTrigger: {
+          trigger: '.explore-index',
+          scroller,
+          start: 'top 82%',
+        },
+      })
 
-        gsap.to('.prefooter-prop-left', {
-          y: -70,
-          rotate: 4,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: preFooterRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        })
-        gsap.to('.prefooter-prop-right', {
-          y: 65,
-          rotate: -5,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: preFooterRef.current,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        })
+      gsap.from('.faq-row', {
+        y: 24,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.06,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: '.faq-list-wrap',
+          scroller,
+          start: 'top 82%',
+        },
+      })
 
-        requestAnimationFrame(() => ScrollTrigger.refresh())
-      }, rootRef)
+      gsap.to('.prefooter-prop-left', {
+        y: -70,
+        rotate: 4,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: preFooterRef.current,
+          scroller,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
+      gsap.to('.prefooter-prop-right', {
+        y: 65,
+        rotate: -5,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: preFooterRef.current,
+          scroller,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      })
 
-      cleanupGsap = () => ctx.revert()
-    }
-
-    const hasIdle = typeof window.requestIdleCallback === 'function'
-    const idleId = hasIdle
-      ? window.requestIdleCallback(() => void initMotion(), { timeout: 600 })
-      : globalThis.setTimeout(() => void initMotion(), 120)
+      requestAnimationFrame(() => ScrollTrigger.refresh())
+    }, rootRef)
 
     return () => {
-      cancelled = true
-      if (hasIdle && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId as number)
-      } else {
-        globalThis.clearTimeout(idleId as number)
-      }
-      cleanupGsap?.()
-      window.removeEventListener('scroll', updateOnScroll)
+      ctx.revert()
+      scroller.removeEventListener('scroll', updateOnScroll)
       window.removeEventListener('resize', updateOnScroll)
     }
-  }, [onHeaderStateChange])
+  }, [scrollContainerRef, onHeaderStateChange])
 
   const wordmarkChars = 'pixelarc'.split('')
 
@@ -214,10 +231,8 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
       >
         <div className="layout-grid relative items-center my-auto">
           <div className="col-span-6 sm:col-span-12 flex flex-col items-center">
-            <h1
-              aria-label="Pixel Arc Digital Innovations"
-              className="text-[26vw] sm:text-[20vw] font-normal leading-none tracking-[-0.07em] text-[#11110F] m-0 select-none text-center z-10 overflow-hidden py-[0.04em]"
-            >
+            <h1 className="text-[26vw] sm:text-[20vw] font-normal leading-none tracking-[-0.07em] text-[#11110F] m-0 select-none text-center z-10 overflow-hidden py-[0.04em]">
+              <span className="sr-only">Pixel Arc Digital Innovations</span>
               <span aria-hidden="true">
                 {wordmarkChars.map((ch, idx) => (
                   <span
@@ -236,9 +251,11 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
                 style={{ transform: `rotate(${HERO_MEDIA[1].tilt})` }}
               >
                 <img
-                  {...getImageProps(HERO_MEDIA[1].src, '(max-width: 639px) 24vw, 16vw')}
+                  src={HERO_MEDIA[1].src}
                   alt={HERO_MEDIA[1].alt}
-                  decoding="async"
+                  width={1152}
+                  height={864}
+                  fetchPriority="high"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -248,10 +265,11 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
                 style={{ transform: `rotate(${HERO_MEDIA[0].tilt})` }}
               >
                 <img
-                  {...getImageProps(HERO_MEDIA[0].src, '(max-width: 639px) 46vw, 34vw')}
+                  src={HERO_MEDIA[0].src}
                   alt={HERO_MEDIA[0].alt}
+                  width={1344}
+                  height={756}
                   fetchPriority="high"
-                  decoding="sync"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -261,9 +279,11 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
                 style={{ transform: `rotate(${HERO_MEDIA[2].tilt})` }}
               >
                 <img
-                  {...getImageProps(HERO_MEDIA[2].src, '(max-width: 639px) 24vw, 16vw')}
+                  src={HERO_MEDIA[2].src}
                   alt={HERO_MEDIA[2].alt}
-                  decoding="async"
+                  width={1152}
+                  height={864}
+                  fetchPriority="high"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -288,23 +308,25 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
         </div>
       </section>
 
-      {/* 2. SCROLL MASK SHOWCASE */}
-      <ScrollMask />
+      {/* 2. SCROLL MASK SHOWCASE (right after Hero & Preloader) */}
+      <ScrollMask scrollContainerRef={scrollContainerRef} />
 
       {/* 3. EXPLORE PIXEL ARC — SWISS EDITORIAL TYPOGRAPHIC INDEX */}
       <section className="explore-section bg-[#11110F] text-[#FFFFFF] py-[16vw] sm:py-[9vw] relative overflow-x-clip">
+        {/* Top Meta Bar */}
         <div className="layout-grid items-center pb-6 sm:pb-8">
           <div className="col-span-6 sm:col-span-6 flex items-center gap-2.5 text-small">
             <span className="eyebrow-sq" aria-hidden="true" />
             <h2 className="text-small font-medium m-0 tracking-[-0.03em]">explore pixelarc</h2>
           </div>
           <div className="col-span-6 sm:col-span-6 flex sm:justify-end mt-3 sm:mt-0">
-            <span className="extra-small-text text-[#FFFFFF]/60 uppercase tracking-[0.14em]">
+            <span className="extra-small-text text-[#FFFFFF]/45 uppercase tracking-[0.14em]">
               Build · Attract · Convert · Retain · Scale
             </span>
           </div>
         </div>
 
+        {/* Editorial Lead Statement */}
         <div className="layout-grid pb-[10vw] sm:pb-[5.5vw] items-end gap-y-5">
           <div className="explore-lead col-span-6 sm:col-span-8">
             <p className="text-[9.5vw] sm:text-[4.8vw] leading-[0.96] tracking-[-0.045em] font-normal m-0 text-[#FFFFFF]">
@@ -320,6 +342,7 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
           </div>
         </div>
 
+        {/* Full-Width Architectural Ledger Index (no cards, no images) */}
         <div className="explore-index group/index border-t border-[#FFFFFF]/14">
           {EXPLORE_PAGES.map((page) => {
             const isRed = page.accent === 'red'
@@ -329,57 +352,75 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
                 to={page.path}
                 className="group relative block no-underline text-[#FFFFFF] border-b border-[#FFFFFF]/14 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover/index:opacity-35 md:hover:!opacity-100 focus-visible:!opacity-100 focus-visible:outline-none"
               >
+                {/* Bottom Accent Sweep Hairline */}
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 ${isRed ? 'bg-[#D81B38]' : 'bg-[#FFD83D]'
-                    }`}
+                  className={`pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 ${
+                    isRed ? 'bg-[#D81B38]' : 'bg-[#FFD83D]'
+                  }`}
                 />
+
+                {/* Subtle Full-Bleed Surface Tint on Hover */}
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-[#FFFFFF]/[0.025] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
                 />
+
                 <div className="explore-row-inner layout-grid relative z-10 items-baseline sm:items-center py-7 sm:py-[2.6vw] gap-y-3">
+                  {/* Index Number */}
                   <div className="col-span-1 sm:col-span-1 flex items-center">
                     <span
                       className={`text-xs sm:text-[0.95vw] font-medium tabular-nums tracking-[0.06em] transition-colors duration-300 ${
-                        isRed ? 'text-[#D81B38]' : 'text-[#FFD83D]'
+                        isRed
+                          ? 'text-[#D81B38]'
+                          : 'text-[#FFD83D]'
                       }`}
                     >
                       {page.num}
                     </span>
                   </div>
+
+                  {/* Display Chapter Title */}
                   <div className="col-span-4 sm:col-span-5">
                     <h3 className="text-[10vw] sm:text-[4.6vw] font-normal leading-[0.94] tracking-[-0.045em] m-0 text-[#FFFFFF] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2 sm:group-hover:translate-x-4">
                       {page.title}
                     </h3>
                   </div>
+
+                  {/* Mobile Arrow */}
                   <div className="col-span-1 sm:hidden flex justify-end self-center">
                     <span
                       aria-hidden="true"
-                      className={`text-xl leading-none transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 ${isRed ? 'text-[#D81B38]' : 'text-[#FFD83D]'
-                        }`}
+                      className={`text-xl leading-none transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1 ${
+                        isRed ? 'text-[#D81B38]' : 'text-[#FFD83D]'
+                      }`}
                     >
                       ↗
                     </span>
                   </div>
+
+                  {/* Editorial Summary & Micro Meta */}
                   <div className="col-span-5 col-start-2 sm:col-span-4 sm:col-start-auto flex flex-col gap-1.5">
                     <p className="text-body text-[#FFFFFF]/65 m-0 max-w-[38ch] transition-colors duration-300 group-hover:text-[#FFFFFF]/90">
                       {page.desc}
                     </p>
-                    <span className="extra-small-text uppercase tracking-[0.12em] text-[#FFFFFF]/55 transition-colors duration-300 group-hover:text-[#FFFFFF]/80">
+                    <span className="extra-small-text uppercase tracking-[0.12em] text-[#FFFFFF]/35 transition-colors duration-300 group-hover:text-[#FFFFFF]/60">
                       {page.meta}
                     </span>
                   </div>
+
+                  {/* Desktop Directional Cue */}
                   <div className="hidden sm:flex sm:col-span-2 items-center justify-end gap-3">
                     <span className="extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/0 -translate-x-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#FFFFFF]/70 group-hover:translate-x-0 group-focus-visible:text-[#FFFFFF]/70 group-focus-visible:translate-x-0">
                       Explore
                     </span>
                     <span
                       aria-hidden="true"
-                      className={`w-[2.6vw] h-[2.6vw] min-w-[36px] min-h-[36px] max-w-[46px] max-h-[46px] rounded-[2px] border border-[#FFFFFF]/15 flex items-center justify-center text-lg leading-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isRed
-                        ? 'group-hover:bg-[#D81B38] group-hover:border-[#D81B38] group-hover:text-[#FFFFFF]'
-                        : 'group-hover:bg-[#FFD83D] group-hover:border-[#FFD83D] group-hover:text-[#11110F]'
-                        }`}
+                      className={`w-[2.6vw] h-[2.6vw] min-w-[36px] min-h-[36px] max-w-[46px] max-h-[46px] rounded-[2px] border border-[#FFFFFF]/15 flex items-center justify-center text-lg leading-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isRed
+                          ? 'group-hover:bg-[#D81B38] group-hover:border-[#D81B38] group-hover:text-[#FFFFFF]'
+                          : 'group-hover:bg-[#FFD83D] group-hover:border-[#FFD83D] group-hover:text-[#11110F]'
+                      }`}
                     >
                       <span className="transition-transform duration-300 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]">
                         ↗
@@ -392,11 +433,12 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
           })}
         </div>
 
+        {/* Bottom Index Colophon */}
         <div className="layout-grid items-center pt-6 sm:pt-8 gap-y-3">
-          <div className="col-span-3 sm:col-span-4 extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/60 tabular-nums">
+          <div className="col-span-3 sm:col-span-4 extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/40 tabular-nums">
             01 — 05 Index
           </div>
-          <div className="hidden sm:block sm:col-span-4 text-center extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/55">
+          <div className="hidden sm:block sm:col-span-4 text-center extra-small-text uppercase tracking-[0.14em] text-[#FFFFFF]/35">
             Hyderabad · Cape Town
           </div>
           <div className="col-span-3 sm:col-span-4 flex justify-end">
@@ -441,8 +483,10 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
               style={{ transform: 'rotate(-4deg)' }}
             >
               <img
-                {...getImageProps('/images/hero-flatlay.webp', '(max-width: 639px) 90vw, 340px')}
+                src="/images/hero-flatlay.webp"
                 alt="Pixel Arc Architecture & Strategy"
+                width={1152}
+                height={864}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
@@ -456,9 +500,8 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
               return (
                 <div
                   key={item.id}
-                  className={`faq-row transition-colors duration-200 hover:bg-[#11110F]/[0.03] ${
-                    isOpen ? 'is-open' : ''
-                  }`}
+                  className={`faq-row transition-colors duration-200 hover:bg-[#11110F]/[0.03] ${isOpen ? 'is-open' : ''
+                    }`}
                 >
                   <button
                     type="button"
@@ -489,8 +532,10 @@ export function HomePage({ onHeaderStateChange }: HomePageProps) {
         className="relative min-h-[85svh] sm:min-h-[1080px] flex items-center justify-center text-[#FFFFFF] overflow-clip bg-[#11110F]"
       >
         <img
-          {...getImageProps('/images/hero-architecture.webp', '100vw')}
+          src="/images/hero-architecture.webp"
           alt="Pixel Arc headquarters horizon"
+          width={1152}
+          height={864}
           loading="lazy"
           decoding="async"
           className="absolute inset-0 w-full h-full object-cover"

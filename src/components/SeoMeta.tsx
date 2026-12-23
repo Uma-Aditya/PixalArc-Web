@@ -1,7 +1,76 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { buildRouteJsonLd, getRouteSeo } from '../data/seoRoutes'
 import { SITE_URL } from '../lib/siteConfig'
+
+interface RouteSeo {
+  title: string
+  description: string
+  canonicalPath: string
+  robots?: string
+}
+
+const ROUTE_SEO: Record<string, RouteSeo> = {
+  '/': {
+    title: 'Pixel Arc Digital | AI, Engineering & Growth Studio',
+    description:
+      'Pixel Arc connects AI agents, software engineering, branding, and growth into one dedicated pod built for lasting scale.',
+    canonicalPath: '/',
+  },
+  '/about': {
+    title: 'About Pixel Arc | Four Companies, One Front Door',
+    description:
+      'Meet Pixel Arc Digital Innovations, our operating philosophy, and the four-company ecosystem built across Hyderabad and Cape Town.',
+    canonicalPath: '/about',
+  },
+  '/services': {
+    title: 'Services | AI Agents, Engineering, Brand & Growth',
+    description:
+      'Explore six connected capabilities spanning AI automation, web and mobile engineering, branding, GEO/SEO discovery, and revenue systems.',
+    canonicalPath: '/services',
+  },
+  '/work': {
+    title: 'Selected Work | Pixel Arc Digital Innovations',
+    description:
+      'See how Pixel Arc builds brand identities, digital platforms, and scalable systems across 12 industries worldwide.',
+    canonicalPath: '/work',
+  },
+  '/process': {
+    title: 'Our Process | Connected Pods from Day 1 to Day 365',
+    description:
+      'Discover how our dedicated 5 to 6 person pods architect, build, launch, and continuously optimise your digital systems.',
+    canonicalPath: '/process',
+  },
+  '/blogs': {
+    title: 'Blogs & Journal | Pixel Arc Digital Innovations',
+    description:
+      'Practical insights on AI automation, software engineering, GEO/AEO search visibility, brand craft, and connected sales growth.',
+    canonicalPath: '/blogs',
+  },
+  '/contact': {
+    title: 'Contact Pixel Arc | Start a Conversation Today',
+    description:
+      'Talk to our Hyderabad and Cape Town teams about AI automation, custom software engineering, branding, or growth systems.',
+    canonicalPath: '/contact',
+  },
+  '/privacy': {
+    title: 'Privacy Policy | Pixel Arc Digital Innovations',
+    description:
+      'Read how Pixel Arc Digital Innovations collects, protects, and handles personal information across our website and services.',
+    canonicalPath: '/privacy',
+  },
+  '/terms': {
+    title: 'Terms of Use | Pixel Arc Digital Innovations',
+    description:
+      'Review the terms and conditions governing the use of Pixel Arc Digital Innovations websites, content, and digital services.',
+    canonicalPath: '/terms',
+  },
+  '/admin': {
+    title: 'Admin Portal | Pixel Arc Digital Innovations',
+    description: 'Internal administration portal for Pixel Arc Digital Innovations.',
+    canonicalPath: '/admin',
+    robots: 'noindex, nofollow',
+  },
+}
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
   let tag = document.querySelector(`meta[${attr}="${key}"]`)
@@ -13,11 +82,15 @@ function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
   tag.setAttribute('content', content)
 }
 
-function setLinkTag(rel: string, href: string) {
-  let tag = document.querySelector(`link[rel="${rel}"]`)
+function setLinkTag(rel: string, href: string, hreflang?: string) {
+  const selector = hreflang
+    ? `link[rel="${rel}"][hreflang="${hreflang}"]`
+    : `link[rel="${rel}"]:not([hreflang])`
+  let tag = document.querySelector(selector)
   if (!tag) {
     tag = document.createElement('link')
     tag.setAttribute('rel', rel)
+    if (hreflang) tag.setAttribute('hreflang', hreflang)
     document.head.appendChild(tag)
   }
   tag.setAttribute('href', href)
@@ -27,8 +100,9 @@ export function SeoMeta() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    const cleanPath = pathname !== '/' ? pathname.replace(/\/+$/, '') : '/'
-    const isAdminRoute = cleanPath === '/admin' || cleanPath.startsWith('/admin/')
+    const knownSeo = ROUTE_SEO[pathname]
+    const isBlogPostRoute = pathname.startsWith('/blogs/')
+    const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/')
     const isPreviewHost =
       typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
     const baseUrl = SITE_URL
@@ -37,95 +111,87 @@ export function SeoMeta() {
       document.querySelector('link[rel="canonical"]')?.remove()
       document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
       document.querySelector('meta[property="og:url"]')?.remove()
-      document.querySelectorAll('script[type="application/ld+json"]').forEach((el) => el.remove())
+      document.getElementById('pixelarc-breadcrumb-jsonld')?.remove()
     }
 
-    // Remove redundant en-IN / en-ZA hreflang alternates if present
-    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
+    if (!knownSeo && !isBlogPostRoute) {
+      document.title = 'Page Not Found | Pixel Arc Digital Innovations'
+      setMetaTag('name', 'robots', 'noindex, nofollow')
+      setMetaTag('name', 'description', 'The page you requested could not be found.')
+      setMetaTag('property', 'og:title', 'Page Not Found | Pixel Arc Digital Innovations')
+      setMetaTag('property', 'og:description', 'The page you requested could not be found.')
+      setMetaTag('name', 'twitter:title', 'Page Not Found | Pixel Arc Digital Innovations')
+      setMetaTag('name', 'twitter:description', 'The page you requested could not be found.')
+      removeIndexableTags()
+      document.documentElement.removeAttribute('data-route')
+      return
+    }
+
+    const seo = knownSeo || ROUTE_SEO['/blogs']
+    const fullUrl = `${baseUrl}${seo.canonicalPath}`
+    const robotsValue = isAdminRoute || isPreviewHost ? 'noindex, nofollow' : seo.robots || 'index, follow'
+
+    document.title = seo.title
+    setMetaTag('name', 'description', seo.description)
+    setMetaTag('name', 'robots', robotsValue)
+    setMetaTag('property', 'og:title', seo.title)
+    setMetaTag('property', 'og:description', seo.description)
+    setMetaTag('name', 'twitter:title', seo.title)
+    setMetaTag('name', 'twitter:description', seo.description)
 
     if (isAdminRoute) {
-      const title = 'Admin Portal | Pixel Arc Digital Innovations'
-      const desc = 'Internal administration portal for Pixel Arc Digital Innovations.'
-      document.title = title
-      setMetaTag('name', 'robots', 'noindex, nofollow')
-      setMetaTag('name', 'description', desc)
-      setMetaTag('property', 'og:type', 'website')
-      setMetaTag('property', 'og:title', title)
-      setMetaTag('property', 'og:description', desc)
-      setMetaTag('name', 'twitter:title', title)
-      setMetaTag('name', 'twitter:description', desc)
       removeIndexableTags()
       document.documentElement.removeAttribute('data-route')
       return
     }
 
-    const entry = getRouteSeo(cleanPath)
-
-    if (!entry) {
-      const title = 'Page Not Found | Pixel Arc Digital Innovations'
-      const desc = 'The page you requested could not be found.'
-      document.title = title
-      setMetaTag('name', 'robots', 'noindex, nofollow')
-      setMetaTag('name', 'description', desc)
-      setMetaTag('property', 'og:type', 'website')
-      setMetaTag('property', 'og:title', title)
-      setMetaTag('property', 'og:description', desc)
-      setMetaTag('name', 'twitter:title', title)
-      setMetaTag('name', 'twitter:description', desc)
-      removeIndexableTags()
-      document.documentElement.removeAttribute('data-route')
-      return
-    }
-
-    const fullUrl = `${baseUrl}${entry.route}`
-    const fullImage = `${baseUrl}${entry.ogImage}`
-    const robotsValue = isPreviewHost ? 'noindex, nofollow' : entry.robots || 'index, follow'
-
-    document.title = entry.title
-    setMetaTag('name', 'description', entry.description)
-    setMetaTag('name', 'robots', robotsValue)
-
-    setMetaTag('property', 'og:type', entry.ogType)
-    setMetaTag('property', 'og:title', entry.title)
-    setMetaTag('property', 'og:description', entry.description)
     setMetaTag('property', 'og:url', fullUrl)
-    setMetaTag('property', 'og:image', fullImage)
-    setMetaTag('property', 'og:image:secure_url', fullImage)
-    setMetaTag('property', 'og:image:type', 'image/jpeg')
-    setMetaTag('property', 'og:image:width', String(entry.ogImageWidth))
-    setMetaTag('property', 'og:image:height', String(entry.ogImageHeight))
-    setMetaTag('property', 'og:image:alt', entry.ogImageAlt)
-
-    setMetaTag('name', 'twitter:card', 'summary_large_image')
-    setMetaTag('name', 'twitter:title', entry.title)
-    setMetaTag('name', 'twitter:description', entry.description)
-    setMetaTag('name', 'twitter:image', fullImage)
-    setMetaTag('name', 'twitter:image:alt', entry.ogImageAlt)
-
     setLinkTag('canonical', fullUrl)
+    setLinkTag('alternate', fullUrl, 'en')
+    setLinkTag('alternate', fullUrl, 'en-IN')
+    setLinkTag('alternate', fullUrl, 'en-ZA')
+    setLinkTag('alternate', fullUrl, 'x-default')
 
-    if (cleanPath === '/') {
+    if (pathname === '/') {
       document.documentElement.setAttribute('data-route', '/')
     } else {
       document.documentElement.removeAttribute('data-route')
     }
 
-    // Replace/update the SINGLE JSON-LD script block (prevents duplicates after hydration)
-    const jsonLdData = JSON.stringify(buildRouteJsonLd(entry, baseUrl))
-    const allLd = document.querySelectorAll('script[type="application/ld+json"]')
-    let primaryLd = document.getElementById('pixelarc-jsonld') as HTMLScriptElement | null
-    allLd.forEach((el) => {
-      if (el !== primaryLd) el.remove()
+    // Dynamic BreadcrumbList JSON-LD on inner routes (skips /admin and /blogs/:slug which sets its own)
+    const bcId = 'pixelarc-breadcrumb-jsonld'
+    const existingBc = document.getElementById(bcId)
+    if (pathname === '/' || pathname.startsWith('/blogs/')) {
+      existingBc?.remove()
+      return
+    }
+    const labelMap: Record<string, string> = {
+      '/about': 'About',
+      '/services': 'Services',
+      '/work': 'Work',
+      '/process': 'Process',
+      '/blogs': 'Blogs',
+      '/contact': 'Contact',
+      '/privacy': 'Privacy Policy',
+      '/terms': 'Terms of Use',
+    }
+    const label = labelMap[pathname]
+    if (!label) {
+      existingBc?.remove()
+      return
+    }
+    const bcScript = (existingBc as HTMLScriptElement | null) || document.createElement('script')
+    bcScript.id = bcId
+    bcScript.type = 'application/ld+json'
+    bcScript.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+        { '@type': 'ListItem', position: 2, name: label, item: fullUrl },
+      ],
     })
-    if (!primaryLd) {
-      primaryLd = document.createElement('script')
-      primaryLd.id = 'pixelarc-jsonld'
-      primaryLd.type = 'application/ld+json'
-      document.head.appendChild(primaryLd)
-    }
-    if (primaryLd.textContent !== jsonLdData) {
-      primaryLd.textContent = jsonLdData
-    }
+    if (!existingBc) document.head.appendChild(bcScript)
   }, [pathname])
 
   return null

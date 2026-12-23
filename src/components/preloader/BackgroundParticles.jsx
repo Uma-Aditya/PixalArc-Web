@@ -3,15 +3,16 @@ import { createSeededRandom } from './utils/pixelSprites';
 
 /**
  * Renders the layered dark charcoal-slate cinematic backdrop, glossy floor
- * horizon, subtle ambient film grain, vignette, and a deterministic high-DPI
- * canvas of sparse drifting dust motes and delicate four-point sparkles.
+ * horizon, subtle ambient film grain, vignette, and a high-DPI canvas of sparse
+ * drifting dust motes and four-point sparkles (zero expensive shadowBlur).
  */
 function BackgroundParticles({
   width,
   height,
   floorY,
   timeRef,
-  reducedMotion
+  reducedMotion,
+  paused = false
 }) {
   const canvasRef = useRef(null);
 
@@ -53,7 +54,7 @@ function BackgroundParticles({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !width || !height) return;
+    if (!canvas || !width || !height || paused) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(width * dpr));
@@ -63,24 +64,24 @@ function BackgroundParticles({
 
     const drawSparkle = (cx, cy, radius, alpha, warm) => {
       if (alpha <= 0.01) return;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.globalAlpha = alpha;
-      const color = warm ? '#fff4b3' : '#d8e6ee';
-      ctx.fillStyle = color;
-      ctx.shadowColor = warm ? 'rgba(255, 224, 90, 0.75)' : 'rgba(180, 220, 240, 0.55)';
-      ctx.shadowBlur = radius * 2.1;
+      // Fast layered soft halo (avoids slow Canvas2D shadowBlur CPU blur)
+      ctx.globalAlpha = alpha * 0.26;
+      ctx.fillStyle = warm ? '#ffe05a' : '#b4dcf0';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
+      ctx.fill();
 
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = warm ? '#fff4b3' : '#d8e6ee';
       const inner = radius * 0.16;
       ctx.beginPath();
-      ctx.moveTo(0, -radius);
-      ctx.quadraticCurveTo(inner, -inner, radius, 0);
-      ctx.quadraticCurveTo(inner, inner, 0, radius);
-      ctx.quadraticCurveTo(-inner, inner, -radius, 0);
-      ctx.quadraticCurveTo(-inner, -inner, 0, -radius);
+      ctx.moveTo(cx, cy - radius);
+      ctx.quadraticCurveTo(cx + inner, cy - inner, cx + radius, cy);
+      ctx.quadraticCurveTo(cx + inner, cy + inner, cx, cy + radius);
+      ctx.quadraticCurveTo(cx - inner, cy + inner, cx - radius, cy);
+      ctx.quadraticCurveTo(cx - inner, cy - inner, cx, cy - radius);
       ctx.closePath();
       ctx.fill();
-      ctx.restore();
     };
 
     const renderFrame = () => {
@@ -88,7 +89,6 @@ function BackgroundParticles({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      // Extremely subtle floating dust motes
       for (let i = 0; i < particles.dust.length; i++) {
         const p = particles.dust[i];
         const px = ((p.x + p.vx * t) % 1 + 1) % 1;
@@ -97,18 +97,15 @@ function BackgroundParticles({
         const alpha = p.alpha * twinkle;
         const x = px * width;
         const y = py * height;
-
-        // Slightly soften dust below floor horizon
         const floorFade = y > floorY ? 0.35 : 1;
+
+        ctx.globalAlpha = alpha * floorFade;
+        ctx.fillStyle = p.warm ? '#ffe882' : '#c6d6de';
         ctx.beginPath();
         ctx.arc(x, y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.warm
-          ? `rgba(255, 232, 130, ${(alpha * floorFade).toFixed(3)})`
-          : `rgba(198, 214, 222, ${(alpha * floorFade).toFixed(3)})`;
         ctx.fill();
       }
 
-      // Delicate ambient four-point sparkles (tiny, sparse, cinematic)
       const sparklePresence = reducedMotion ? 1 : Math.min(1, Math.max(0.25, t / 1.4));
       for (let i = 0; i < particles.sparkles.length; i++) {
         const s = particles.sparkles[i];
@@ -118,6 +115,7 @@ function BackgroundParticles({
         drawSparkle(s.x * width, s.y * height, s.size * scale, alpha, s.warm);
       }
 
+      ctx.globalAlpha = 1;
       if (!reducedMotion) {
         rafId = requestAnimationFrame(renderFrame);
       }
@@ -127,7 +125,7 @@ function BackgroundParticles({
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [width, height, floorY, particles, timeRef, reducedMotion]);
+  }, [width, height, floorY, particles, timeRef, reducedMotion, paused]);
 
   return (
     <div className="bg-root" aria-hidden="true">

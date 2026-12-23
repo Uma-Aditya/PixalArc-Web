@@ -157,7 +157,6 @@ function HeaderContent({
       {/* Smooth Mobile Dropdown Navigation Menu */}
       <div
         id="mobile-nav-menu"
-        inert={!mobileMenuOpen}
         className={`sm:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileMenuOpen
             ? 'grid-rows-[1fr] opacity-100 pointer-events-auto'

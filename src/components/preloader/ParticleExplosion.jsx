@@ -1,14 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { clamp01, createSeededRandom, easeOutCubic } from './utils/pixelSprites';
 
-/**
- * Deterministic square-pixel particle choreography:
- * - Subtle outward chomp sparks during brisk forward dot eating (0.45s – 2.65s)
- * - Soft golden burst where Pac-Man stops at the end of PIXELARC (2.68s – 3.70s)
- * - Delicate slow drifting square pixel trail released from his open mouth as
- *   he glides smoothly back left unveiling PIXELARC (3.00s – 5.20s)
- * - Sparse floating embers settling across the final lockup (4.20s – 6.80s)
- */
 function ParticleExplosion({
   width,
   height,
@@ -18,7 +10,8 @@ function ParticleExplosion({
   lockupWidth,
   timeRef,
   getCharX,
-  reducedMotion
+  reducedMotion,
+  paused = false
 }) {
   const canvasRef = useRef(null);
 
@@ -26,7 +19,6 @@ function ParticleExplosion({
     const rng = createSeededRandom(908172);
     const palette = ['#fff370', '#ffe100', '#ffda00', '#f0c400', '#cca000'];
 
-    // Brisk forward chomp flecks angled cleanly outward so mouth notch stays razor-sharp
     const chomp = [];
     for (let i = 0; i < 16; i++) {
       const sign = i % 2 === 0 ? -1 : 1;
@@ -40,7 +32,6 @@ function ParticleExplosion({
       });
     }
 
-    // Soft glowing golden square burst at the end of PIXELARC when last dot is eaten
     const endBurst = [];
     const burstCount = width < 600 ? 18 : 26;
     for (let i = 0; i < burstCount; i++) {
@@ -56,8 +47,6 @@ function ParticleExplosion({
       });
     }
 
-    // Slow, silky square-pixel wake trailing right out of Pac-Man's open mouth
-    // as he glides smoothly leftward unveiling PIXELARC (3.00s -> 4.65s)
     const wake = [];
     const wakeCount = width < 600 ? 28 : width < 1024 ? 40 : 52;
     for (let i = 0; i < wakeCount; i++) {
@@ -74,7 +63,6 @@ function ParticleExplosion({
       });
     }
 
-    // Sparse lingering embers gently dissolving into final lockup
     const embers = [];
     const emberCount = width < 600 ? 8 : 14;
     for (let i = 0; i < emberCount; i++) {
@@ -95,7 +83,7 @@ function ParticleExplosion({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !width || !height || reducedMotion) return;
+    if (!canvas || !width || !height || reducedMotion || paused) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(width * dpr));
@@ -103,32 +91,33 @@ function ParticleExplosion({
     const ctx = canvas.getContext('2d');
     let rafId = 0;
 
+    const centerY = floorY - charSize * 0.5;
+    const endOfLogoX = lockupLeft + lockupWidth - Math.max(8, lockupWidth * 0.041) * 0.5;
+    const floorGap = Math.max(2, charSize * 0.025);
+
     const drawSquareWithReflection = (x, y, size, alpha, color, glowScale = 1) => {
       if (alpha <= 0.02 || size < 0.7) return;
       const dx = Math.round(x - size / 2);
       const dy = Math.round(y - size / 2);
+      const pad = Math.round(size * 0.55 * glowScale);
 
-      ctx.save();
+      // Fast soft halo pass (zero expensive Canvas2D shadowBlur)
+      ctx.globalAlpha = clamp01(alpha * 0.2);
+      ctx.fillStyle = '#ffe000';
+      ctx.fillRect(dx - pad, dy - pad, size + pad * 2, size + pad * 2);
+
       ctx.globalAlpha = clamp01(alpha);
       ctx.fillStyle = color;
-      ctx.shadowColor = 'rgba(255, 224, 0, 0.72)';
-      ctx.shadowBlur = size * 1.45 * glowScale;
       ctx.fillRect(dx, dy, size, size);
-      ctx.restore();
 
       if (y < floorY) {
-        const floorGap = Math.max(2, charSize * 0.025);
         const ry = floorY + floorGap + (floorY - y);
         const dist = ry - floorY;
         const rAlpha = alpha * Math.max(0, 0.3 * (1 - dist / (height * 0.36)));
         if (rAlpha > 0.025) {
-          ctx.save();
           ctx.globalAlpha = rAlpha;
           ctx.fillStyle = '#e5c100';
-          ctx.shadowColor = 'rgba(255, 200, 0, 0.38)';
-          ctx.shadowBlur = size * 2.1;
           ctx.fillRect(dx, Math.round(ry - size / 2), size, size);
-          ctx.restore();
         }
       }
     };
@@ -138,10 +127,6 @@ function ParticleExplosion({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      const centerY = floorY - charSize * 0.5;
-      const endOfLogoX = lockupLeft + lockupWidth - Math.max(8, lockupWidth * 0.041) * 0.5;
-
-      // 1. Outward micro chomp sparks while eating dots up to end of PIXELARC
       if (t >= 0.5 && t <= 2.95) {
         for (let i = 0; i < particles.chomp.length; i++) {
           const p = particles.chomp[i];
@@ -158,7 +143,6 @@ function ParticleExplosion({
         }
       }
 
-      // 2. Soft golden pixel burst at the exact end of PIXELARC when last dot is eaten
       if (t >= 2.66 && t <= 4.35) {
         for (let i = 0; i < particles.endBurst.length; i++) {
           const p = particles.endBurst[i];
@@ -174,7 +158,6 @@ function ParticleExplosion({
         }
       }
 
-      // 3. Silky slow reverse-reveal square pixel trail emerging from Pac-Man's open mouth
       if (t >= 2.98 && t <= 6.25) {
         for (let i = 0; i < particles.wake.length; i++) {
           const p = particles.wake[i];
@@ -191,7 +174,6 @@ function ParticleExplosion({
         }
       }
 
-      // 4. Gentle lingering pixel embers settling into final lockup
       if (t >= 4.15 && t <= 7.4) {
         for (let i = 0; i < particles.embers.length; i++) {
           const p = particles.embers[i];
@@ -206,12 +188,25 @@ function ParticleExplosion({
         }
       }
 
+      ctx.globalAlpha = 1;
       rafId = requestAnimationFrame(renderFrame);
     };
 
     rafId = requestAnimationFrame(renderFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [width, height, floorY, charSize, lockupLeft, lockupWidth, timeRef, getCharX, particles, reducedMotion]);
+  }, [
+    width,
+    height,
+    floorY,
+    charSize,
+    lockupLeft,
+    lockupWidth,
+    timeRef,
+    getCharX,
+    particles,
+    reducedMotion,
+    paused
+  ]);
 
   if (reducedMotion) return null;
   return <canvas ref={canvasRef} className="fx-canvas" style={{ zIndex: 6 }} aria-hidden="true" />;

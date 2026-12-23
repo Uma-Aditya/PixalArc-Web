@@ -3,7 +3,6 @@ import { MainButton } from '../components/MainButton'
 import { SocialIcons } from '../components/SocialIcons'
 import { CalendarPicker } from '../components/CalendarPicker'
 import { SITE_INFO } from '../data/pixelarcData'
-import { getImageProps } from '../lib/imageMeta'
 
 interface ContactPageProps {
   onHeaderStateChange: (visible: boolean, isDark: boolean) => void
@@ -29,7 +28,7 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submittedInfo, setSubmittedInfo] = useState<{ name: string; email: string } | null>(null)
-  const startedAtRef = useRef<number>(0)
+  const startedAtRef = useRef<number>(Date.now())
 
   useEffect(() => {
     onHeaderStateChange(true, false)
@@ -159,8 +158,10 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
           </p>
           <div className="w-full max-w-[360px] aspect-[4/3] rounded-[4px] overflow-hidden bg-[#11110F] shadow-[0_20px_50px_rgba(17,17,15,0.14)]">
             <img
-              {...getImageProps('/images/studio-setup.webp', '(max-width: 639px) 92vw, 360px')}
+              src="/images/studio-setup.webp"
               alt="Pixel Arc Innovation"
+              width={1152}
+              height={864}
               loading="lazy"
               decoding="async"
               className="w-full h-full object-cover"
