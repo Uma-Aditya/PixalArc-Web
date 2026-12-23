@@ -17,6 +17,7 @@ interface AdminPageProps {
 
 export function AdminPage({ onHeaderStateChange }: AdminPageProps) {
   const [authChecked, setAuthChecked] = useState(false)
+  const [backendError, setBackendError] = useState<string | null>(null)
   const [currentAdmin, setCurrentAdmin] = useState<AdminAccount | null>(null)
   const [activeTab, setActiveTab] = useState<AdminTab>('blogs')
 
@@ -72,11 +73,20 @@ export function AdminPage({ onHeaderStateChange }: AdminPageProps) {
       .getSession()
       .then((res) => {
         if (!active) return
+        setBackendError(null)
         setCurrentAdmin(res.admin)
       })
-      .catch(() => {
+      .catch((err) => {
         if (!active) return
         setCurrentAdmin(null)
+        const status = (err as { status?: number })?.status
+        if (status && status !== 401) {
+          setBackendError(
+            err instanceof Error
+              ? err.message
+              : 'Admin backend is unavailable on this host.'
+          )
+        }
       })
       .finally(() => {
         if (active) setAuthChecked(true)
@@ -121,6 +131,21 @@ export function AdminPage({ onHeaderStateChange }: AdminPageProps) {
     return (
       <div className="min-h-dvh bg-[#FFFFFF] text-[#11110F] flex items-center justify-center pt-[20vw] sm:pt-[10vw]">
         <p className="text-body text-[#11110F]/60">Checking session…</p>
+      </div>
+    )
+  }
+
+  if (backendError) {
+    return (
+      <div className="min-h-[calc(100dvh-120px)] bg-[#FFFFFF] text-[#11110F] flex items-center justify-center px-4 pt-[24vw] sm:pt-[11vw] pb-[10vw]">
+        <div className="w-full max-w-[480px] rounded-[6px] border border-[#D81B38]/30 bg-[#D81B38]/[0.05] p-6 sm:p-10 space-y-4">
+          <div className="flex items-center gap-2 text-small">
+            <span className="eyebrow-sq" />
+            <span>Admin Portal</span>
+          </div>
+          <h1 className="text-medium font-normal m-0">Backend unavailable</h1>
+          <p className="text-body text-[#11110F]/75 m-0">{backendError}</p>
+        </div>
       </div>
     )
   }

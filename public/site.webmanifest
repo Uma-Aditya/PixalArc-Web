@@ -1,0 +1,16 @@
+{
+  "name": "Pixel Arc Digital Innovations",
+  "short_name": "Pixel Arc",
+  "description": "Pixel Arc connects AI agents, software engineering, branding, and growth into one dedicated pod built for lasting scale.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#11110F",
+  "theme_color": "#11110F",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

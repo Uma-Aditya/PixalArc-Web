@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MainButton } from '../components/MainButton'
 import { SocialIcons } from '../components/SocialIcons'
 import { CalendarPicker } from '../components/CalendarPicker'
@@ -8,39 +8,113 @@ interface ContactPageProps {
   onHeaderStateChange: (visible: boolean, isDark: boolean) => void
 }
 
+const INITIAL_FORM = {
+  topic: '',
+  stage: '',
+  timeline: '',
+  location: '',
+  name: '',
+  company: '',
+  email: '',
+  companySite: '',
+  message: '',
+  botcheck: '',
+}
+
 export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
-  const [form, setForm] = useState({
-    topic: '',
-    stage: '',
-    timeline: '',
-    location: '',
-    name: '',
-    company: '',
-    email: '',
-    companySite: '',
-    message: '',
-    botcheck: '',
-  })
-  const [errors, setErrors] = useState<Record<string, boolean>>({})
+  const [form, setForm] = useState(INITIAL_FORM)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [submittedInfo, setSubmittedInfo] = useState<{ name: string; email: string } | null>(null)
+  const startedAtRef = useRef<number>(Date.now())
 
   useEffect(() => {
     onHeaderStateChange(true, false)
+    startedAtRef.current = Date.now()
   }, [onHeaderStateChange])
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (form.botcheck) return
+  const clearError = (field: string) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev
+      const next = { ...prev }
+      delete next[field]
+      return next
+    })
+  }
 
-    const nextErrors: Record<string, boolean> = {}
-    if (!form.topic) nextErrors.topic = true
-    if (!form.name.trim()) nextErrors.name = true
-    if (!form.email.trim()) nextErrors.email = true
-    if (!form.message.trim()) nextErrors.message = true
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (submitting) return
+    setSubmitError(null)
+
+    const nextErrors: Record<string, string> = {}
+    if (!form.topic) nextErrors.topic = 'Please choose what your enquiry is about.'
+    if (!form.name.trim() || form.name.trim().length < 2) {
+      nextErrors.name = 'Please enter your name.'
+    }
+    const emailTrimmed = form.email.trim()
+    if (!emailTrimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailTrimmed)) {
+      nextErrors.email = 'Please enter a valid email address.'
+    }
+    if (!form.message.trim() || form.message.trim().length < 10) {
+      nextErrors.message = 'Please share at least 10 characters about what you want to achieve.'
+    }
+    if (form.companySite.trim()) {
+      try {
+        const parsed = new URL(form.companySite.trim())
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          nextErrors.companySite = 'URL must start with https:// or http://.'
+        }
+      } catch {
+        nextErrors.companySite = 'Please enter a valid URL starting with https:// or http://.'
+      }
+    }
 
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length === 0) {
+    if (Object.keys(nextErrors).length > 0) return
+
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          email: emailTrimmed,
+          startedAt: startedAtRef.current,
+        }),
+      })
+
+      const contentType = res.headers.get('content-type') || ''
+      const data = contentType.includes('application/json')
+        ? ((await res.json()) as {
+            ok?: boolean
+            error?: string
+            fieldErrors?: Record<string, string>
+          })
+        : null
+
+      if (!res.ok || !data?.ok) {
+        if (data?.fieldErrors && typeof data.fieldErrors === 'object') {
+          setErrors(data.fieldErrors)
+        }
+        setSubmitError(
+          data?.error ||
+            'We could not deliver your enquiry right now. Please email or message us directly below.'
+        )
+        return
+      }
+
+      setSubmittedInfo({ name: form.name.trim(), email: emailTrimmed })
       setSubmitted(true)
+    } catch {
+      setSubmitError(
+        'Network error while sending your enquiry. Please try again or reach us directly via email or WhatsApp below.'
+      )
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -102,34 +176,55 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
             <span>contact form</span>
           </div>
 
-          {submitted ? (
-            <div className="p-8 rounded-[6px] bg-[#FFD83D]/20 border border-[#FFD83D]">
+          {submitted && submittedInfo ? (
+            <div role="status" className="p-8 rounded-[6px] bg-[#FFD83D]/20 border border-[#FFD83D]">
               <h2 className="text-medium font-normal m-0">Enquiry received.</h2>
               <p className="text-body text-[#11110F]/75 mt-3 mb-6">
-                Thank you, {form.name}. Our team will review your note and reach out to {form.email}{' '}
-                shortly.
+                Thank you, {submittedInfo.name}. Our team has received your note and will reach out
+                to {submittedInfo.email} shortly.
               </p>
               <MainButton
                 label="Send another"
                 onClick={() => {
                   setSubmitted(false)
-                  setForm({
-                    topic: '',
-                    stage: '',
-                    timeline: '',
-                    location: '',
-                    name: '',
-                    company: '',
-                    email: '',
-                    companySite: '',
-                    message: '',
-                    botcheck: '',
-                  })
+                  setSubmittedInfo(null)
+                  setSubmitError(null)
+                  setErrors({})
+                  setForm(INITIAL_FORM)
+                  startedAtRef.current = Date.now()
                 }}
               />
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-10">
+              {submitError && (
+                <div
+                  role="alert"
+                  className="p-5 rounded-[6px] bg-[#D81B38]/[0.08] border border-[#D81B38]/30 text-sm text-[#11110F] space-y-2"
+                >
+                  <p className="font-medium text-[#D81B38] m-0">{submitError}</p>
+                  <p className="m-0 text-[#11110F]/75">
+                    Reach us directly:{' '}
+                    <a
+                      href={`mailto:${SITE_INFO.email}`}
+                      className="text-[#11110F] underline font-medium"
+                    >
+                      {SITE_INFO.email}
+                    </a>{' '}
+                    or{' '}
+                    <a
+                      href={SITE_INFO.whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#11110F] underline font-medium"
+                    >
+                      WhatsApp ({SITE_INFO.phone})
+                    </a>
+                    .
+                  </p>
+                </div>
+              )}
+
               {/* Group 1: About the job */}
               <div className="space-y-5">
                 <h2 className="text-medium font-normal m-0 pb-4 mb-2 border-b border-[#11110F]/10">
@@ -137,13 +232,18 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
                 </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">What is it about? *</label>
+                  <label htmlFor="contact-topic" className="sm:col-span-5 text-body pt-2.5">
+                    What is it about? *
+                  </label>
                   <div className="sm:col-span-7">
                     <select
+                      id="contact-topic"
                       value={form.topic}
+                      aria-invalid={Boolean(errors.topic)}
+                      aria-describedby={errors.topic ? 'contact-topic-err' : undefined}
                       onChange={(e) => {
                         setForm({ ...form, topic: e.target.value })
-                        setErrors({ ...errors, topic: false })
+                        clearError('topic')
                       }}
                       className={inputClass}
                     >
@@ -157,17 +257,20 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
                       <option value="Something else">Something else</option>
                     </select>
                     {errors.topic && (
-                      <p className="extra-small-text text-red-500 mt-1.5 m-0">
-                        this one is required
+                      <p id="contact-topic-err" className="extra-small-text text-[#D81B38] mt-1.5 m-0">
+                        {errors.topic}
                       </p>
                     )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">Where are you at?</label>
+                  <label htmlFor="contact-stage" className="sm:col-span-5 text-body pt-2.5">
+                    Where are you at?
+                  </label>
                   <div className="sm:col-span-7">
                     <select
+                      id="contact-stage"
                       value={form.stage}
                       onChange={(e) => setForm({ ...form, stage: e.target.value })}
                       className={inputClass}
@@ -181,9 +284,12 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">Where does it happen?</label>
+                  <label htmlFor="contact-location" className="sm:col-span-5 text-body pt-2.5">
+                    Where does it happen?
+                  </label>
                   <div className="sm:col-span-7">
                     <input
+                      id="contact-location"
                       type="text"
                       placeholder="Hyderabad / Cape Town / Global"
                       value={form.location}
@@ -204,23 +310,26 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">
+                  <label htmlFor="contact-message" className="sm:col-span-5 text-body pt-2.5">
                     What do you want to achieve? *
                   </label>
                   <div className="sm:col-span-7">
                     <textarea
+                      id="contact-message"
                       rows={4}
                       placeholder="What do you want to achieve, and what is in the way?"
                       value={form.message}
+                      aria-invalid={Boolean(errors.message)}
+                      aria-describedby={errors.message ? 'contact-message-err' : undefined}
                       onChange={(e) => {
                         setForm({ ...form, message: e.target.value })
-                        setErrors({ ...errors, message: false })
+                        clearError('message')
                       }}
                       className={inputClass}
                     />
                     {errors.message && (
-                      <p className="extra-small-text text-red-500 mt-1.5 m-0">
-                        this one is required
+                      <p id="contact-message-err" className="extra-small-text text-[#D81B38] mt-1.5 m-0">
+                        {errors.message}
                       </p>
                     )}
                   </div>
@@ -234,31 +343,41 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
                 </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">Your name *</label>
+                  <label htmlFor="contact-name" className="sm:col-span-5 text-body pt-2.5">
+                    Your name *
+                  </label>
                   <div className="sm:col-span-7">
                     <input
+                      id="contact-name"
                       type="text"
+                      autoComplete="name"
                       placeholder="Your name"
                       value={form.name}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'contact-name-err' : undefined}
                       onChange={(e) => {
                         setForm({ ...form, name: e.target.value })
-                        setErrors({ ...errors, name: false })
+                        clearError('name')
                       }}
                       className={inputClass}
                     />
                     {errors.name && (
-                      <p className="extra-small-text text-red-500 mt-1.5 m-0">
-                        this one is required
+                      <p id="contact-name-err" className="extra-small-text text-[#D81B38] mt-1.5 m-0">
+                        {errors.name}
                       </p>
                     )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">Company (optional)</label>
+                  <label htmlFor="contact-company" className="sm:col-span-5 text-body pt-2.5">
+                    Company (optional)
+                  </label>
                   <div className="sm:col-span-7">
                     <input
+                      id="contact-company"
                       type="text"
+                      autoComplete="organization"
                       placeholder="Company name"
                       value={form.company}
                       onChange={(e) => setForm({ ...form, company: e.target.value })}
@@ -268,38 +387,56 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">Email *</label>
+                  <label htmlFor="contact-email" className="sm:col-span-5 text-body pt-2.5">
+                    Email *
+                  </label>
                   <div className="sm:col-span-7">
                     <input
+                      id="contact-email"
                       type="email"
+                      autoComplete="email"
                       placeholder="you@company.com"
                       value={form.email}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'contact-email-err' : undefined}
                       onChange={(e) => {
                         setForm({ ...form, email: e.target.value })
-                        setErrors({ ...errors, email: false })
+                        clearError('email')
                       }}
                       className={inputClass}
                     />
                     {errors.email && (
-                      <p className="extra-small-text text-red-500 mt-1.5 m-0">
-                        this one is required
+                      <p id="contact-email-err" className="extra-small-text text-[#D81B38] mt-1.5 m-0">
+                        {errors.email}
                       </p>
                     )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                  <label className="sm:col-span-5 text-body pt-2.5">
+                  <label htmlFor="contact-website" className="sm:col-span-5 text-body pt-2.5">
                     Company website (optional)
                   </label>
                   <div className="sm:col-span-7">
                     <input
+                      id="contact-website"
                       type="url"
+                      autoComplete="url"
                       placeholder="https://"
                       value={form.companySite}
-                      onChange={(e) => setForm({ ...form, companySite: e.target.value })}
+                      aria-invalid={Boolean(errors.companySite)}
+                      aria-describedby={errors.companySite ? 'contact-website-err' : undefined}
+                      onChange={(e) => {
+                        setForm({ ...form, companySite: e.target.value })
+                        clearError('companySite')
+                      }}
                       className={inputClass}
                     />
+                    {errors.companySite && (
+                      <p id="contact-website-err" className="extra-small-text text-[#D81B38] mt-1.5 m-0">
+                        {errors.companySite}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -307,6 +444,7 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
               {/* Hidden Honeypot */}
               <input
                 type="text"
+                name="botcheck"
                 tabIndex={-1}
                 autoComplete="off"
                 value={form.botcheck}
@@ -315,8 +453,11 @@ export function ContactPage({ onHeaderStateChange }: ContactPageProps) {
                 aria-hidden="true"
               />
 
-              <div className="pt-2">
-                <MainButton label="Send enquiry" type="submit" />
+              <div className="pt-2 flex flex-wrap items-center gap-5">
+                <MainButton label={submitting ? 'Sending…' : 'Send enquiry'} type="submit" />
+                {submitting && (
+                  <span className="extra-small-text text-[#11110F]/60">Delivering enquiry…</span>
+                )}
               </div>
             </form>
           )}

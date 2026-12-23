@@ -1,0 +1,35 @@
+# Pixel Arc Digital Innovations
+
+> Pixel Arc connects AI agents, software engineering, branding, discovery (SEO, GEO, AEO), and revenue systems into one dedicated pod built for day-365 scale.
+
+- **Locations:** Jayabheri Silicon Towers, Hitech City, Hyderabad, Telangana 500081, India · Cape Town, South Africa
+- **Contact:** hello@pixelarc.co.in | +91 79933 38071
+- **Core Philosophy:** "3 days to build a product. 365 days to fix it." — Build. Attract. Convert. Retain. Scale.
+
+## Four-Company Ecosystem
+- **Pixel Arc Digital Innovations:** Client transformation, strategy, brand craft, and connected growth pods.
+- **GrayMatter Technologies:** Custom software engineering and AI systems.
+- **Forgent Global:** Enterprise automation and scalable operations.
+- **Pyramid Innovations:** Talent, enablement, and engineering training.
+
+## Key Pages
+- [Home](https://website-redesign-pixelarc-jfzs.vercel.app/): Studio overview, connected ecosystem, and FAQs.
+- [About](https://website-redesign-pixelarc-jfzs.vercel.app/about): Philosophy, operating rules, and the four-company ecosystem.
+- [Services](https://website-redesign-pixelarc-jfzs.vercel.app/services): 6 core capabilities and 15 specialist practices across Units A–E.
+- [Work](https://website-redesign-pixelarc-jfzs.vercel.app/work): Selected client scope (Crystal Decors, SLV Scaffolding, River Express Trading, Gray Matter Technologies) across 12 industries.
+- [Process](https://website-redesign-pixelarc-jfzs.vercel.app/process): 6-step engagement flow from first call to day 365.
+- [Blogs](https://website-redesign-pixelarc-jfzs.vercel.app/blogs): Practical articles on engineering, AI automation, GEO/AEO, and connected sales growth.
+- [Contact](https://website-redesign-pixelarc-jfzs.vercel.app/contact): Start a project conversation.
+
+## Featured Articles
+- [Why a website launch is only the beginning](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/website-launch-is-only-the-beginning)
+- [Making your business visible in AI answers](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/making-your-business-visible-in-ai-answers)
+- [From enquiry to customer: connecting your sales process](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/from-enquiry-to-customer)
+- [Design systems that survive handoff to engineering](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/design-systems-that-survive-handoff)
+- [Practical AI automation without black-box risk](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/practical-ai-automation-without-black-box-risk)
+- [Replacing fragile spreadsheets without halting operations](https://website-redesign-pixelarc-jfzs.vercel.app/blogs/replacing-fragile-spreadsheets)
+
+## Optional
+- [Privacy Policy](https://website-redesign-pixelarc-jfzs.vercel.app/privacy)
+- [Terms of Use](https://website-redesign-pixelarc-jfzs.vercel.app/terms)
+- [Sitemap](https://website-redesign-pixelarc-jfzs.vercel.app/sitemap.xml)

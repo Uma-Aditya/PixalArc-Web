@@ -30,6 +30,9 @@ export function Footer({ onBackToTop }: { onBackToTop: () => void }) {
           <p className="mt-3 extra-small-text text-[#FFFFFF]/55 max-w-[26ch]">
             {SITE_INFO.tagline}
           </p>
+          <p className="mt-2 extra-small-text text-[#FFFFFF]/45 max-w-[28ch] leading-relaxed">
+            Jayabheri Silicon Towers, Hitech City, Hyderabad 500081 · Cape Town
+          </p>
           <SocialIcons variant="dark" className="mt-5" />
         </div>
 

@@ -1,6 +1,27 @@
 User-agent: *
 Allow: /
-Disallow: /admin
 Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 
 Sitemap: https://website-redesign-pixelarc-jfzs.vercel.app/sitemap.xml

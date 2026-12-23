@@ -26,6 +26,9 @@ const PrivacyPage = lazy(() =>
 )
 const TermsPage = lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })))
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+)
 
 function AppShell() {
   const location = useLocation()
@@ -38,7 +41,14 @@ function AppShell() {
   const [headerDark, setHeaderDark] = useState(false)
   const [activeSection, setActiveSection] = useState('hero')
   const [playerOpen, setPlayerOpen] = useState(false)
-  const [showPreloader, setShowPreloader] = useState(() => location.pathname === '/')
+  const [showPreloader, setShowPreloader] = useState(() => {
+    if (location.pathname !== '/') return false
+    try {
+      return window.sessionStorage.getItem('pixelarc_intro_seen') !== '1'
+    } catch {
+      return true
+    }
+  })
 
   // Only run Lenis smooth-scroll RAF once the preloader has exited (improves INP & initial interaction)
   useEffect(() => {
@@ -107,6 +117,11 @@ function AppShell() {
   }, [])
 
   const handlePreloaderComplete = useCallback(() => {
+    try {
+      window.sessionStorage.setItem('pixelarc_intro_seen', '1')
+    } catch {
+      // Ignore storage errors in private browsing
+    }
     setShowPreloader(false)
     if (mainRef.current) {
       mainRef.current.scrollTop = 0
@@ -185,6 +200,10 @@ function AppShell() {
                 element={<BlogPage onHeaderStateChange={handleHeaderState} />}
               />
               <Route
+                path="/blogs/:slug"
+                element={<BlogPage onHeaderStateChange={handleHeaderState} />}
+              />
+              <Route
                 path="/insights"
                 element={<BlogPage onHeaderStateChange={handleHeaderState} />}
               />
@@ -210,12 +229,7 @@ function AppShell() {
               />
               <Route
                 path="*"
-                element={
-                  <HomePage
-                    scrollContainerRef={mainRef}
-                    onHeaderStateChange={handleHeaderState}
-                  />
-                }
+                element={<NotFoundPage onHeaderStateChange={handleHeaderState} />}
               />
               </Routes>
             </Suspense>

@@ -420,8 +420,11 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
       {/* Page Header */}
       <section className="layout-grid items-center mb-[6vw]">
         <div className="col-span-4 sm:col-span-6 flex items-center gap-2 text-small">
-          <span className="eyebrow-sq" />
-          <span>how may we help?</span>
+          <span className="eyebrow-sq" aria-hidden="true" />
+          <h1 className="text-small font-medium m-0 tracking-[-0.03em]">
+            <span className="sr-only">Services — AI, Engineering, Brand &amp; Growth</span>
+            <span aria-hidden="true">how may we help?</span>
+          </h1>
         </div>
         <div className="col-span-2 sm:col-span-6 flex justify-end">
           <span className="text-small text-[#D81B38]">6 capabilities · 15 practices</span>
@@ -550,6 +553,8 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                   <img
                     src={activeService.leftImage}
                     alt={activeService.leftCaption}
+                    width={1152}
+                    height={864}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -605,6 +610,8 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                   <img
                     src={activeService.rightImage}
                     alt={activeService.rightCaption}
+                    width={1152}
+                    height={864}
                     className="w-full h-full object-cover"
                   />
                 </div>

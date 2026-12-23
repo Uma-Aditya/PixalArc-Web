@@ -113,11 +113,23 @@ export function SeoMeta() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    const seo = ROUTE_SEO[pathname] || ROUTE_SEO['/']
+    const knownSeo = ROUTE_SEO[pathname]
+    const isBlogPostRoute = pathname.startsWith('/blogs/')
     const baseUrl =
       typeof window !== 'undefined' && window.location.origin.startsWith('http')
         ? window.location.origin
         : FALLBACK_BASE_URL
+
+    if (!knownSeo && !isBlogPostRoute) {
+      document.title = 'Page Not Found | Pixel Arc Digital Innovations'
+      setMetaTag('name', 'robots', 'noindex, nofollow')
+      setMetaTag('name', 'description', 'The page you requested could not be found.')
+      document.getElementById('pixelarc-breadcrumb-jsonld')?.remove()
+      document.documentElement.removeAttribute('data-route')
+      return
+    }
+
+    const seo = knownSeo || ROUTE_SEO['/blogs']
     const fullUrl = `${baseUrl}${seo.canonicalPath}`
 
     document.title = seo.title
@@ -140,6 +152,43 @@ export function SeoMeta() {
     } else {
       document.documentElement.removeAttribute('data-route')
     }
+
+    // Dynamic BreadcrumbList JSON-LD on inner routes (skips /admin and /blogs/:slug which sets its own)
+    const bcId = 'pixelarc-breadcrumb-jsonld'
+    const existingBc = document.getElementById(bcId)
+    if (pathname === '/' || pathname === '/admin' || pathname.startsWith('/blogs/')) {
+      existingBc?.remove()
+      return
+    }
+    const labelMap: Record<string, string> = {
+      '/about': 'About',
+      '/services': 'Services',
+      '/work': 'Work',
+      '/process': 'Process',
+      '/blogs': 'Blogs',
+      '/blog': 'Blogs',
+      '/insights': 'Blogs',
+      '/contact': 'Contact',
+      '/privacy': 'Privacy Policy',
+      '/terms': 'Terms of Use',
+    }
+    const label = labelMap[pathname]
+    if (!label) {
+      existingBc?.remove()
+      return
+    }
+    const bcScript = (existingBc as HTMLScriptElement | null) || document.createElement('script')
+    bcScript.id = bcId
+    bcScript.type = 'application/ld+json'
+    bcScript.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+        { '@type': 'ListItem', position: 2, name: label, item: fullUrl },
+      ],
+    })
+    if (!existingBc) document.head.appendChild(bcScript)
   }, [pathname])
 
   return null

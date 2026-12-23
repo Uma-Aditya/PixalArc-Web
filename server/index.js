@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { handleContactSubmission } from './contactHandler.js'
 import {
   buildClearSessionCookie,
   buildSessionCookie,
@@ -389,6 +390,17 @@ const server = http.createServer(async (req, res) => {
     // ---- Health ----
     if (pathname === '/api/health' && method === 'GET') {
       sendJson(res, 200, { ok: true })
+      return
+    }
+
+    // ---- Public Contact Form ----
+    if (pathname === '/api/contact' && method === 'POST') {
+      const body = await readJsonBody(req, 64 * 1024)
+      const result = await handleContactSubmission(body, {
+        clientIp: getClientIp(req),
+        origin: String(req.headers.origin || ''),
+      })
+      sendJson(res, result.status, result.body, result.headers || {})
       return
     }
 

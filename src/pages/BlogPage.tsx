@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MainButton } from '../components/MainButton'
+import { NotFoundPage } from './NotFoundPage'
 import { BLOG_POSTS, type BlogPost } from '../data/pixelarcData'
 import {
   adminApi,
@@ -43,10 +44,21 @@ function buildPageNumbers(currentPage: number, totalPages: number): (number | 'e
 }
 
 export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
+  const { slug: routeSlug } = useParams<{ slug?: string }>()
+  const navigate = useNavigate()
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [categories, setCategories] = useState<BlogCategory[]>([])
   const [posts, setPosts] = useState<DisplayBlogPost[]>(BLOG_POSTS)
-  const [activePost, setActivePost] = useState<DisplayBlogPost | null>(null)
+  const [postsLoaded, setPostsLoaded] = useState(false)
+
+  const activePost = useMemo(() => {
+    if (!routeSlug) return null
+    return posts.find((p) => p.slug === routeSlug) || null
+  }, [posts, routeSlug])
+
+  const closePost = () => {
+    navigate('/blogs')
+  }
 
   const [currentPage, setCurrentPage] = useState(1)
   const [perPage, setPerPage] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(5)
@@ -86,6 +98,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
         if (catsResult.status === 'fulfilled') {
           setCategories(catsResult.value.categories)
         }
+        setPostsLoaded(true)
       }
     )
     return () => {
@@ -95,11 +108,93 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActivePost(null)
+      if (e.key === 'Escape' && routeSlug) navigate('/blogs')
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [routeSlug, navigate])
+
+  // Update per-article SEO metadata + BlogPosting & BreadcrumbList JSON-LD on /blogs/:slug
+  useEffect(() => {
+    const schemaId = 'pixelarc-blogposting-jsonld'
+    const existing = document.getElementById(schemaId)
+    if (!activePost) {
+      existing?.remove()
+      return
+    }
+    const baseUrl = window.location.origin
+    const postUrl = `${baseUrl}/blogs/${activePost.slug}`
+    const imageUrl = activePost.image.startsWith('http')
+      ? activePost.image
+      : `${baseUrl}${activePost.image}`
+    const title = `${activePost.title} | Pixel Arc Journal`
+    const desc = (activePost.excerpt || activePost.title).slice(0, 155)
+
+    document.title = title
+    const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
+      let el = document.querySelector(`meta[${attr}="${key}"]`)
+      if (!el) {
+        el = document.createElement('meta')
+        el.setAttribute(attr, key)
+        document.head.appendChild(el)
+      }
+      el.setAttribute('content', value)
+    }
+    setMeta('name', 'description', desc)
+    setMeta('property', 'og:title', title)
+    setMeta('property', 'og:description', desc)
+    setMeta('property', 'og:url', postUrl)
+    setMeta('property', 'og:image', imageUrl)
+    setMeta('name', 'twitter:title', title)
+    setMeta('name', 'twitter:description', desc)
+
+    const canonical = document.querySelector('link[rel="canonical"]')
+    if (canonical) canonical.setAttribute('href', postUrl)
+
+    const script = (existing as HTMLScriptElement | null) || document.createElement('script')
+    script.id = schemaId
+    script.type = 'application/ld+json'
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          headline: activePost.title,
+          description: desc,
+          image: imageUrl,
+          url: postUrl,
+          mainEntityOfPage: postUrl,
+          author: {
+            '@type': 'Organization',
+            name: 'Pixel Arc Digital Innovations',
+            url: `${baseUrl}/`,
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Pixel Arc Digital Innovations',
+            logo: {
+              '@type': 'ImageObject',
+              url: `${baseUrl}/apple-touch-icon.png`,
+              width: 180,
+              height: 180,
+            },
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+            { '@type': 'ListItem', position: 2, name: 'Blogs', item: `${baseUrl}/blogs` },
+            { '@type': 'ListItem', position: 3, name: activePost.title, item: postUrl },
+          ],
+        },
+      ],
+    })
+    if (!existing) document.head.appendChild(script)
+    return () => {
+      document.getElementById(schemaId)?.remove()
+    }
+  }, [activePost])
 
   // Derive fallback dynamic categories from loaded posts if backend categories endpoint is unavailable
   const filterCategories = useMemo<BlogCategory[]>(() => {
@@ -175,6 +270,23 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
     return post.categoryLabel ? [post.categoryLabel] : []
   }
 
+  if (routeSlug && !activePost) {
+    if (!postsLoaded) {
+      return (
+        <div className="min-h-[70svh] bg-[#FFFFFF] text-[#11110F] flex items-center justify-center pt-[24vw] sm:pt-[11vw]">
+          <p className="text-body text-[#11110F]/60">Loading article…</p>
+        </div>
+      )
+    }
+    return (
+      <NotFoundPage
+        onHeaderStateChange={onHeaderStateChange}
+        title="Article not found."
+        description="The article you requested does not exist or may have been removed."
+      />
+    )
+  }
+
   return (
     <div className="bg-[#FFFFFF] text-[#11110F] pt-[24vw] sm:pt-[11vw]">
       {/* Main Two-Column Blogs Layout */}
@@ -215,10 +327,9 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
                         key={post.id}
                         className="post-card pb-10 border-b border-[#11110F]/10 last:border-b-0 group"
                       >
-                        <button
-                          type="button"
-                          onClick={() => setActivePost(post)}
-                          className="w-full text-left bg-transparent border-0 p-0 cursor-pointer flex flex-col sm:flex-row gap-6 items-start"
+                        <Link
+                          to={`/blogs/${post.slug}`}
+                          className="w-full text-left no-underline text-current flex flex-col sm:flex-row gap-6 items-start"
                         >
                           <div className="w-full sm:w-[38%] aspect-[16/10] rounded-[4px] overflow-hidden bg-[#11110F] shrink-0">
                             <img
@@ -254,7 +365,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
                               {post.excerpt}
                             </p>
                           </div>
-                        </button>
+                        </Link>
                       </article>
                     )
                   })}
@@ -352,15 +463,14 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
               <p className="text-body text-[#FFFFFF]/70 mt-1 mb-4 m-0">
                 The Pixel Arc Journal
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  if (posts[0]) setActivePost(posts[0])
-                }}
-                className="text-small text-[#FFFFFF] hover:text-[#FFD83D] link-underline bg-transparent border-0 p-0 cursor-pointer text-left"
-              >
-                {posts[0]?.title || 'The Power of Clear Systems'} →
-              </button>
+              {posts[0] && (
+                <Link
+                  to={`/blogs/${posts[0].slug}`}
+                  className="text-small text-[#FFFFFF] hover:text-[#FFD83D] link-underline no-underline inline-block text-left"
+                >
+                  {posts[0].title} →
+                </Link>
+              )}
             </div>
 
             {/* Dynamic Category Filters */}
@@ -436,7 +546,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
       {activePost && (
         <div
           className="fixed inset-0 z-[250] bg-[#11110F]/55 backdrop-blur-sm flex justify-end"
-          onClick={() => setActivePost(null)}
+          onClick={closePost}
         >
           <aside
             role="dialog"
@@ -461,7 +571,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActivePost(null)}
+                  onClick={closePost}
                   className="min-h-[44px] px-2 text-xs text-[#11110F]/45 hover:text-[#11110F] bg-transparent border-0 cursor-pointer shrink-0"
                 >
                   &apos;esc&apos; to close
@@ -480,6 +590,8 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
                 <img
                   src={activePost.image}
                   alt={activePost.title}
+                  width={1344}
+                  height={756}
                   className="w-full h-full object-cover"
                 />
               </figure>
@@ -536,6 +648,10 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
                         <img
                           src={img.url}
                           alt={img.filename || activePost.title}
+                          width={1344}
+                          height={756}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover"
                         />
                       </div>
@@ -557,7 +673,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
               <div className="mt-8">
                 <Link
                   to="/services"
-                  onClick={() => setActivePost(null)}
+                  onClick={closePost}
                   className="extra-small-text font-medium text-[#D81B38] link-underline no-underline"
                 >
                   See how we connect discovery, engineering and growth →
@@ -570,7 +686,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
               <MainButton
                 label="Start a Conversation"
                 to="/contact"
-                onClick={() => setActivePost(null)}
+                onClick={closePost}
               />
             </div>
           </aside>
