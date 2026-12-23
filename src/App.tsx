@@ -40,7 +40,9 @@ function AppShell() {
   const [playerOpen, setPlayerOpen] = useState(false)
   const [showPreloader, setShowPreloader] = useState(() => location.pathname === '/')
 
+  // Only run Lenis smooth-scroll RAF once the preloader has exited (improves INP & initial interaction)
   useEffect(() => {
+    if (showPreloader) return
     const wrapper = mainRef.current
     const content = contentRef.current
     if (!wrapper || !content) return
@@ -65,7 +67,7 @@ function AppShell() {
       lenis.destroy()
       lenisRef.current = null
     }
-  }, [])
+  }, [showPreloader])
 
   // Reset scroll to top on every route change
   useEffect(() => {

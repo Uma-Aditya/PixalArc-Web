@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://pixelarc.co.in/sitemap.xml
+Sitemap: https://website-redesign-pixelarc-jfzs.vercel.app/sitemap.xml

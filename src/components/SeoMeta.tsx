@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-const BASE_URL = 'https://pixelarc.co.in'
+const FALLBACK_BASE_URL = 'https://website-redesign-pixelarc-jfzs.vercel.app'
 
 interface RouteSeo {
   title: string
@@ -114,7 +114,11 @@ export function SeoMeta() {
 
   useEffect(() => {
     const seo = ROUTE_SEO[pathname] || ROUTE_SEO['/']
-    const fullUrl = `${BASE_URL}${seo.canonicalPath}`
+    const baseUrl =
+      typeof window !== 'undefined' && window.location.origin.startsWith('http')
+        ? window.location.origin
+        : FALLBACK_BASE_URL
+    const fullUrl = `${baseUrl}${seo.canonicalPath}`
 
     document.title = seo.title
     setMetaTag('name', 'description', seo.description)

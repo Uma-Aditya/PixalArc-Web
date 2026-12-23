@@ -96,12 +96,13 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
       )
     }
 
-    // Position the yellow iris-edge ring at (cx, cy)
+    // Position the yellow iris-edge ring at (cx, cy) using GPU transform (zero width/height layout thrash)
     if (ring) {
       ring.style.left = `${cx.toFixed(1)}px`
       ring.style.top = `${cy.toFixed(1)}px`
       ring.style.width = `${(startR * 2).toFixed(1)}px`
       ring.style.height = `${(startR * 2).toFixed(1)}px`
+      ring.style.transform = 'translate(-50%, -50%) scale(1)'
       ring.style.opacity = '1'
     }
 
@@ -109,16 +110,14 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
 
     gsap.to(irisState, {
       r: maxRadius,
-      duration: 1.2,
+      duration: 1.0,
       ease: 'power4.inOut',
       onUpdate: () => {
         const radius = irisState.r
         stage.style.clipPath = `circle(${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`
         if (ring) {
-          const diameter = Math.max(startR * 2, radius * 2)
-          ring.style.width = `${diameter.toFixed(1)}px`
-          ring.style.height = `${diameter.toFixed(1)}px`
-          // Fade out the yellow iris rim smoothly as it passes half-screen
+          const scale = Math.max(1, radius / Math.max(1, startR))
+          ring.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`
           const ringAlpha = Math.max(0, 1 - radius / (maxRadius * 0.55))
           ring.style.opacity = ringAlpha.toFixed(3)
         }
@@ -152,7 +151,7 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
         ref={overlayRef}
         className={`preloader-overlay ${isRevealing ? 'pointer-events-none' : ''}`}
       >
-        <LogoAnimation onComplete={triggerIrisExit} />
+        <LogoAnimation onComplete={triggerIrisExit} paused={isRevealing} />
         {!isRevealing && (
           <button
             type="button"

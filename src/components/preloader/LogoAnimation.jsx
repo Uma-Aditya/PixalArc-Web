@@ -249,7 +249,7 @@ function sampleAnimation(t, layout) {
   };
 }
 
-export default function LogoAnimation({ onComplete }) {
+export default function LogoAnimation({ onComplete, paused = false }) {
   const [viewport, setViewport] = useState(() => ({
     width: typeof window !== 'undefined' ? window.innerWidth : 1280,
     height: typeof window !== 'undefined' ? window.innerHeight : 720
@@ -312,8 +312,11 @@ export default function LogoAnimation({ onComplete }) {
     [viewport.width, viewport.height, widthRatio]
   );
 
-  // Deterministic 10-second timeline loop (holds cleanly at final logo frame)
+  // Deterministic timeline loop (holds cleanly at final logo frame; pauses immediately on exit)
   useEffect(() => {
+    if (paused) {
+      return undefined;
+    }
     if (reducedMotion) {
       timeRef.current = TIMELINE_DURATION;
       setTick((n) => n + 1);
@@ -328,6 +331,7 @@ export default function LogoAnimation({ onComplete }) {
     timeRef.current = 0;
     completedRef.current = false;
     let rafId = 0;
+    let lastTick = 0;
 
     // Optional URL ?t= parameter useful for frame-by-frame visual QA
     const params = new URLSearchParams(window.location.search);
@@ -341,18 +345,23 @@ export default function LogoAnimation({ onComplete }) {
     const frame = (now) => {
       const elapsed = ((now - startRef.current) / 1000) * PLAYBACK_SPEED;
       timeRef.current = elapsed;
-      setTick((n) => n + 1);
       if (elapsed >= COMPLETE_TIME && !completedRef.current) {
         completedRef.current = true;
+        setTick((n) => n + 1);
         onCompleteRef.current?.();
         return;
+      }
+      // Throttle React reconciliation to ~30fps to cut main-thread INP pressure
+      if (now - lastTick >= 32) {
+        lastTick = now;
+        setTick((n) => n + 1);
       }
       rafId = requestAnimationFrame(frame);
     };
 
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
-  }, [reducedMotion, runId]);
+  }, [reducedMotion, runId, paused]);
 
   const replay = useCallback(() => {
     if (reducedMotion) return;
