@@ -2,18 +2,18 @@ import React from 'react';
 
 /**
  * Vertically inverted glossy floor reflection strictly aligned to the exact
- * floorY horizon plane, faded smoothly with a CSS mask (no live full-width
- * Gaussian blur filter, so moving characters composite at locked 60/120fps).
+ * floorY horizon plane, faded smoothly into the dark floor with subtle blur.
  */
 export default function Reflection({
   floorY,
   charSize,
-  opacity = 0.28,
+  blurPx,
+  opacity = 0.44,
   zIndex = 2,
   children
 }) {
   const floorGap = Math.max(2, Math.round(charSize * 0.025));
-  const reflectHeight = Math.max(40, Math.round(charSize * 0.96));
+  const reflectHeight = Math.max(40, Math.round(charSize * 1.08));
 
   return (
     <div
@@ -22,7 +22,7 @@ export default function Reflection({
         top: `${floorY + floorGap}px`,
         height: `${reflectHeight}px`,
         opacity,
-        contain: 'layout paint style',
+        filter: `blur(${blurPx.toFixed(1)}px) saturate(0.92)`,
         zIndex
       }}
       aria-hidden="true"
@@ -34,7 +34,7 @@ export default function Reflection({
           width: '100%',
           height: `${charSize}px`,
           transformOrigin: 'center center',
-          transform: 'scaleY(-1) translateZ(0)'
+          transform: 'scaleY(-1)'
         }}
       >
         {children}

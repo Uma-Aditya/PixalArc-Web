@@ -74,16 +74,11 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
     const maxRadius =
       Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)) + 8
 
-    // Disable expensive backdrop-filter on the header during the iris reveal
-    document.documentElement.setAttribute('data-iris-active', 'true')
-
     // Place the already-rendered homepage stage above the preloader, clipped to 0px at (cx, cy)
     stage.style.position = 'fixed'
     stage.style.inset = '0'
     stage.style.zIndex = '510'
     stage.style.pointerEvents = 'none'
-    stage.style.willChange = 'clip-path'
-    stage.style.transform = 'translateZ(0)'
     stage.style.clipPath = `circle(0px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`
 
     // Subtle parallax settle on the revealed hero inside the iris
@@ -91,10 +86,10 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
     if (heroEl) {
       gsap.fromTo(
         heroEl,
-        { scale: 1.04 },
+        { scale: 1.05 },
         {
           scale: 1,
-          duration: 0.9,
+          duration: 1.25,
           ease: 'power3.out',
           clearProps: 'transform',
         }
@@ -115,8 +110,8 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
 
     gsap.to(irisState, {
       r: maxRadius,
-      duration: 0.85,
-      ease: 'power3.inOut',
+      duration: 1.0,
+      ease: 'power4.inOut',
       onUpdate: () => {
         const radius = irisState.r
         stage.style.clipPath = `circle(${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`
@@ -138,13 +133,10 @@ export function PreloaderGate({ stageRef, onComplete }: PreloaderGateProps) {
           ring.style.display = 'none'
         }
         stage.style.clipPath = ''
-        stage.style.willChange = ''
-        stage.style.transform = ''
         stage.style.position = ''
         stage.style.inset = ''
         stage.style.zIndex = ''
         stage.style.pointerEvents = ''
-        document.documentElement.removeAttribute('data-iris-active')
         setUnmounted(true)
         onComplete()
       },
