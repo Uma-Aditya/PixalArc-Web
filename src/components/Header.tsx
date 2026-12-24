@@ -139,6 +139,7 @@ function HeaderContent({
       {/* Smooth Mobile Dropdown Navigation Menu */}
       <div
         id="mobile-nav-menu"
+        inert={!mobileMenuOpen ? true : undefined}
         className={`sm:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileMenuOpen
             ? 'grid-rows-[1fr] opacity-100 pointer-events-auto'
@@ -213,6 +214,7 @@ export function FixedHeader({
     <header
       className="header fixed top-0 inset-x-0 z-[100] pointer-events-none"
       aria-hidden={!visible}
+      inert={!visible ? true : undefined}
     >
       <div
         className={`pt-[var(--margin)] pb-[1.2vw] transition-all duration-300 ease-out ${

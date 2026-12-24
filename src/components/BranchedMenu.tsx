@@ -236,6 +236,7 @@ export default function BranchedMenu({
                 <div className="branched-menu__fold">
                   <div
                     aria-hidden={!isOpen}
+                    inert={!isOpen ? true : undefined}
                     className="branched-menu__tree"
                     style={{ height: bodyH }}
                   >

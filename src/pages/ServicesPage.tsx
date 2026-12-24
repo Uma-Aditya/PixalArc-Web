@@ -555,6 +555,7 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                     alt={activeService.leftCaption}
                     width={1152}
                     height={864}
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -612,6 +613,7 @@ export function ServicesPage({ scrollContainerRef, onHeaderStateChange }: Servic
                     alt={activeService.rightCaption}
                     width={1152}
                     height={864}
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                 </div>

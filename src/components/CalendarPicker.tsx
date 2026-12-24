@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useDialogA11y } from '../lib/useDialogA11y'
 
 interface CalendarPickerProps {
   value: string
@@ -38,6 +39,10 @@ export function CalendarPicker({ value, onChange, className = '' }: CalendarPick
   const [viewMonth, setViewMonth] = useState(initialDate.getMonth())
 
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const closePicker = useCallback(() => setIsOpen(false), [])
+
+  useDialogA11y({ open: isOpen, dialogRef, onClose: closePicker })
 
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
@@ -45,14 +50,9 @@ export function CalendarPicker({ value, onChange, className = '' }: CalendarPick
         setIsOpen(false)
       }
     }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false)
-    }
     document.addEventListener('mousedown', onPointerDown)
-    window.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('mousedown', onPointerDown)
-      window.removeEventListener('keydown', onKeyDown)
     }
   }, [])
 
@@ -142,7 +142,10 @@ export function CalendarPicker({ value, onChange, className = '' }: CalendarPick
 
       {isOpen && (
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
+          aria-modal="true"
           aria-label="Choose date"
           className="absolute left-0 top-[calc(100%+8px)] z-50 w-full min-w-[290px] max-w-[330px] bg-[#FFFFFF] text-[#11110F] border border-[#11110F]/15 rounded-[6px] shadow-[0_24px_60px_rgba(17,17,15,0.16)] p-4"
         >

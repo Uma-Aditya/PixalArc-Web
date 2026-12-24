@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
+import { useDialogA11y } from '../../lib/useDialogA11y'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -19,14 +20,8 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) onCancel()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, loading, onCancel])
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useDialogA11y({ open, dialogRef, onClose: onCancel, disabled: loading })
 
   if (!open) return null
 
@@ -38,6 +33,8 @@ export function ConfirmDialog({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"

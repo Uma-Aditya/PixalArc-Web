@@ -1,4 +1,4 @@
-export const DEFAULT_SITE_URL = 'https://pixelarc.co.in'
+export const DEFAULT_SITE_URL = 'https://website-redesign-pixelarc-jfzs.vercel.app'
 
 export const SITE_URL = (
   (typeof __SITE_URL__ !== 'undefined' ? __SITE_URL__ : '') ||

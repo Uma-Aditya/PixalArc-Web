@@ -4,7 +4,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const DEFAULT_SITE_URL = 'https://pixelarc.co.in'
+const DEFAULT_SITE_URL = 'https://website-redesign-pixelarc-jfzs.vercel.app'
 
 interface StaticRouteMeta {
   route: string
@@ -14,7 +14,10 @@ interface StaticRouteMeta {
   lead: string
   breadcrumbName: string
   articleDate?: string
+  articleModified?: string
+  articleAuthor?: string
   articleImage?: string
+  articleBody?: string[]
 }
 
 const STATIC_ROUTES: StaticRouteMeta[] = [
@@ -22,7 +25,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/about',
     title: 'About Pixel Arc | Four Companies, One Front Door',
     description:
-      'Meet Pixel Arc Digital Innovations, our operating philosophy, and the four-company ecosystem built across Hyderabad and Cape Town.',
+      'Meet Pixel Arc Digital Innovations, our day-365 engineering philosophy, and the four-company ecosystem operating across Hyderabad and Cape Town.',
     h1: 'Four companies. One front door.',
     lead: 'Pixel Arc leads client transformation and growth alongside GrayMatter Technologies, Forgent Global, and Pyramid Innovations across Hyderabad and Cape Town.',
     breadcrumbName: 'About',
@@ -31,7 +34,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/services',
     title: 'Services | AI Agents, Engineering, Brand & Growth',
     description:
-      'Explore six connected capabilities spanning AI automation, web and mobile engineering, branding, GEO/SEO discovery, and revenue systems.',
+      'Explore six connected capabilities spanning AI automation, full-stack software engineering, brand identity, GEO/SEO discovery, and revenue systems.',
     h1: 'Services — AI, Engineering, Brand & Growth',
     lead: 'Six core capabilities and 15 specialist practices across Units A through E, delivered by one connected pod.',
     breadcrumbName: 'Services',
@@ -40,7 +43,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/work',
     title: 'Selected Work | Pixel Arc Digital Innovations',
     description:
-      'See how Pixel Arc builds brand identities, digital platforms, and scalable systems across 12 industries worldwide.',
+      'See how Pixel Arc builds brand identities, digital platforms, and scalable enterprise systems for clients across 12+ industries worldwide.',
     h1: 'Selected Work Across 12 Industries',
     lead: 'Scope across Crystal Decors, SLV Scaffolding, River Express Trading, and Gray Matter Technologies spanning education, healthcare, manufacturing, real estate, and more.',
     breadcrumbName: 'Work',
@@ -49,7 +52,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/process',
     title: 'Our Process | Connected Pods from Day 1 to Day 365',
     description:
-      'Discover how our dedicated 5 to 6 person pods architect, build, launch, and continuously optimise your digital systems.',
+      'Discover how our dedicated 5 to 6 person pods architect, build, launch, and continuously optimise your digital systems from day one to day 365.',
     h1: 'One pod. Connected from day one to day 365.',
     lead: 'First call, written proposal, small pilot, full-stack build, zero-downtime switch-over, and ongoing compounding optimisation.',
     breadcrumbName: 'Process',
@@ -58,7 +61,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/blogs',
     title: 'Blogs & Journal | Pixel Arc Digital Innovations',
     description:
-      'Practical insights on AI automation, software engineering, GEO/AEO search visibility, brand craft, and connected sales growth.',
+      'Practical insights on AI automation, software engineering, GEO/AEO search visibility, durable design systems, and connected B2B sales growth.',
     h1: 'Pixel Arc Blogs & Journal',
     lead: 'Practical thinking on building, growing, and improving a business with technology, AI workflows, and durable systems.',
     breadcrumbName: 'Blogs',
@@ -67,7 +70,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/contact',
     title: 'Contact Pixel Arc | Start a Conversation Today',
     description:
-      'Talk to our Hyderabad and Cape Town teams about AI automation, custom software engineering, branding, or growth systems.',
+      'Talk to our Hyderabad and Cape Town teams about AI automation, custom software engineering, brand identity, or connected digital growth systems.',
     h1: 'Talk to Pixel Arc',
     lead: 'Reach our teams in Hyderabad (Jayabheri Silicon Towers, Hitech City) and Cape Town at hello@pixelarc.co.in or +91 79933 38071.',
     breadcrumbName: 'Contact',
@@ -76,7 +79,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/privacy',
     title: 'Privacy Policy | Pixel Arc Digital Innovations',
     description:
-      'Read how Pixel Arc Digital Innovations collects, protects, and handles personal information across our website and services.',
+      'Read how Pixel Arc Digital Innovations collects, protects, uses, and retains personal information across our website, forms, and digital services.',
     h1: 'Privacy Policy',
     lead: 'How Pixel Arc Digital Innovations collects, uses, protects, and retains personal data submitted through our website.',
     breadcrumbName: 'Privacy Policy',
@@ -85,7 +88,7 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/terms',
     title: 'Terms of Use | Pixel Arc Digital Innovations',
     description:
-      'Review the terms and conditions governing the use of Pixel Arc Digital Innovations websites, content, and digital services.',
+      'Review the terms and conditions governing access to and use of Pixel Arc Digital Innovations websites, editorial content, and digital services.',
     h1: 'Terms of Use',
     lead: 'Terms governing access to and use of Pixel Arc Digital Innovations websites, editorial content, and digital services.',
     breadcrumbName: 'Terms of Use',
@@ -94,67 +97,104 @@ const STATIC_ROUTES: StaticRouteMeta[] = [
     route: '/blogs/website-launch-is-only-the-beginning',
     title: 'Why a website launch is only the beginning | Pixel Arc',
     description:
-      'A site is the start of the work, not the end. Learn how discovery, enquiry and follow-up connect to turn traffic into pipeline.',
+      'A website launch is the start of growth, not the finish line. Learn how discovery, CRM routing, and follow-up connect to turn organic traffic into pipeline.',
     h1: 'Why a website launch is only the beginning',
     lead: 'From discovery and qualification to CRM routing, onboarding, and analytics, every step after launch determines whether a digital presence produces measurable growth.',
     breadcrumbName: 'Why a website launch is only the beginning',
     articleDate: '2026-12-01',
+    articleModified: '2026-12-23',
+    articleAuthor: 'Pixel Arc Engineering Team',
     articleImage: '/images/hero-flatlay.webp',
+    articleBody: [
+      'A website only earns its keep when prospective customers find it through search, understand what you do, submit a clear enquiry, and receive a timely, informed follow-up.',
+      'From discovery and qualification to CRM routing, onboarding and analytics, every step after launch determines whether a digital presence produces measurable growth.',
+      'At Pixel Arc, we pair rapid build velocity with disciplined system architecture so every component survives day 365, not just day 1.',
+    ],
   },
   {
     route: '/blogs/making-your-business-visible-in-ai-answers',
     title: 'Making your business visible in AI answers | Pixel Arc',
     description:
-      'How buyers find businesses across search and AI assistants, and how clear structure, schema, and authority earn citations.',
+      'How buyers discover businesses across Google and AI assistants, and how clear entity structure, schema markup, and verified authority earn citations.',
     h1: 'Making your business visible in AI answers',
     lead: 'Generative Engine Optimisation (GEO) and Answer Engine Optimisation (AEO) focus on entity clarity, structured knowledge graphs, and verifiable authority.',
     breadcrumbName: 'Making your business visible in AI answers',
     articleDate: '2026-12-01',
+    articleModified: '2026-12-23',
+    articleAuthor: 'Pixel Arc Search & GEO Team',
     articleImage: '/images/hero-architecture.webp',
+    articleBody: [
+      'Buyers increasingly ask AI assistants for shortlists before they ever click ten blue links. If your positioning, schema, and proof points are vague, your business is invisible.',
+      'Generative Engine Optimisation (GEO) and Answer Engine Optimisation (AEO) focus on entity clarity, structured knowledge graphs, and authoritative documentation that models can verify and cite.',
+    ],
   },
   {
     route: '/blogs/from-enquiry-to-customer',
-    title: 'Connecting your sales process end to end | Pixel Arc',
+    title: 'From enquiry to customer: connecting your sales process | Pixel Arc',
     description:
-      'Where leads go cold between a contact form and a conversation, and how connected CRM routing helps teams close faster.',
+      'Where high-intent leads go cold between a contact form and a sales call, and how connected CRM routing and structured handoffs help teams close faster.',
     h1: 'From enquiry to customer: connecting your sales process',
     lead: 'Connected CRM routing and Click-to-WhatsApp qualification cut response times from hours to seconds so high-intent enquiries never go cold.',
     breadcrumbName: 'From enquiry to customer',
     articleDate: '2026-12-01',
+    articleModified: '2026-12-23',
+    articleAuthor: 'Pixel Arc Revenue Systems Team',
     articleImage: '/images/pod-review.webp',
+    articleBody: [
+      'High-intent enquiries go cold when they sit unrouted in a shared inbox. Connected CRM routing and Click-to-WhatsApp qualification cut response times from hours to seconds.',
+      'Every enquiry should arrive with full context: what the buyer needs, where they came from, and which pod or salesperson owns the next step.',
+    ],
   },
   {
     route: '/blogs/design-systems-that-survive-handoff',
-    title: 'Design systems that survive handoff | Pixel Arc Journal',
+    title: 'Design systems that survive handoff | Pixel Arc',
     description:
-      'Why static brand guidelines collect dust, and how shared design tokens and WCAG checks keep product and marketing aligned.',
+      'Why static PDF brand guidelines collect dust, and how shared design tokens, WCAG contrast checks, and component libraries keep product and marketing aligned.',
     h1: 'Design systems that survive handoff to engineering',
     lead: 'When typography, spacing, contrast, and motion rules live in code, every new page inherits the same craft automatically.',
     breadcrumbName: 'Design systems that survive handoff',
     articleDate: '2026-11-28',
+    articleModified: '2026-12-23',
+    articleAuthor: 'Pixel Arc Brand & Design Team',
     articleImage: '/images/brand-showcase.webp',
+    articleBody: [
+      'Static PDF brand books break the moment a product team ships under deadline. Shared CSS tokens, accessible component primitives, and clear motion rules keep engineering and brand in lockstep.',
+      'When typography, spacing, and contrast live in code, every new page inherits the same craft automatically.',
+    ],
   },
   {
     route: '/blogs/practical-ai-automation-without-black-box-risk',
-    title: 'Practical AI automation without risk | Pixel Arc Journal',
+    title: 'Practical AI automation without black-box risk | Pixel Arc',
     description:
-      'How teams use human-in-the-loop document triage and RAG lookup with strict data boundaries and measurable time savings.',
+      'How operations teams deploy human-in-the-loop document triage and RAG knowledge lookup with strict data boundaries and measurable time savings.',
     h1: 'Practical AI automation without black-box risk',
     lead: 'Production AI systems need clear data boundaries, retrieval-augmented grounding over verified records, and human review on high-stakes actions.',
     breadcrumbName: 'Practical AI automation without black-box risk',
     articleDate: '2026-11-24',
+    articleModified: '2026-12-23',
+    articleAuthor: 'Pixel Arc AI Systems Team',
     articleImage: '/images/studio-setup.webp',
+    articleBody: [
+      'We love AI, but we never blindly trust it. Production AI systems need clear data boundaries, retrieval-augmented grounding over verified records, and human review on high-stakes actions.',
+      'The result is faster response times for customers and fewer repetitive manual tasks for your team, without losing accountability.',
+    ],
   },
   {
     route: '/blogs/replacing-fragile-spreadsheets',
     title: 'Replacing fragile spreadsheets safely | Pixel Arc',
     description:
-      'A phased parallel-run approach to migrating billing, dispatch and inventory off legacy tools without halting operations.',
+      'A phased parallel-run approach to migrating billing, dispatch, and inventory off fragile spreadsheets and legacy tools without halting daily operations.',
     h1: 'Replacing fragile spreadsheets without halting operations',
     lead: 'A phased parallel-run migration lets teams validate billing, dispatch, and inventory data alongside existing tools before zero-downtime switch-over.',
     breadcrumbName: 'Replacing fragile spreadsheets',
     articleDate: '2026-11-19',
+    articleModified: '2026-12-23',
+    articleAuthor: 'Pixel Arc Engineering Team',
     articleImage: '/images/hero-studio.webp',
+    articleBody: [
+      'Growing teams outgrow spreadsheets long before they can afford operational downtime. A phased parallel-run migration lets teams validate real billing, dispatch, and inventory data alongside existing tools.',
+      'Once every workflow is verified in production, switch-over happens cleanly without halting the floor.',
+    ],
   },
 ]
 
@@ -196,6 +236,9 @@ function prerenderRoutesPlugin(siteUrl: string): Plugin {
         const isBlogPost = meta.route.startsWith('/blogs/')
         const safeTitle = escapeAttr(meta.title)
         const safeDesc = escapeAttr(meta.description)
+        const routeImage = meta.articleImage ? `${siteUrl}${meta.articleImage}` : `${siteUrl}/images/hero-studio.jpg`
+        const routeImageType = routeImage.endsWith('.webp') ? 'image/webp' : 'image/jpeg'
+        const routeImageAlt = isBlogPost ? escapeAttr(meta.h1) : 'Pixel Arc engineers and designers collaborating in the studio'
 
         let html = baseHtml
           .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
@@ -212,6 +255,10 @@ function prerenderRoutesPlugin(siteUrl: string): Plugin {
             `<link rel="alternate" hreflang="$1" href="${fullUrl}" />`
           )
           .replace(
+            /<meta property="og:type" content="[^"]*"\s*\/?>/,
+            `<meta property="og:type" content="${isBlogPost ? 'article' : 'website'}" />`
+          )
+          .replace(
             /<meta property="og:title" content="[^"]*"\s*\/?>/,
             `<meta property="og:title" content="${safeTitle}" />`
           )
@@ -224,6 +271,22 @@ function prerenderRoutesPlugin(siteUrl: string): Plugin {
             `<meta property="og:url" content="${fullUrl}" />`
           )
           .replace(
+            /<meta property="og:image" content="[^"]*"\s*\/?>/,
+            `<meta property="og:image" content="${routeImage}" />`
+          )
+          .replace(
+            /<meta property="og:image:secure_url" content="[^"]*"\s*\/?>/,
+            `<meta property="og:image:secure_url" content="${routeImage}" />`
+          )
+          .replace(
+            /<meta property="og:image:type" content="[^"]*"\s*\/?>/,
+            `<meta property="og:image:type" content="${routeImageType}" />`
+          )
+          .replace(
+            /<meta property="og:image:alt" content="[^"]*"\s*\/?>/,
+            `<meta property="og:image:alt" content="${routeImageAlt}" />`
+          )
+          .replace(
             /<meta name="twitter:title" content="[^"]*"\s*\/?>/,
             `<meta name="twitter:title" content="${safeTitle}" />`
           )
@@ -231,13 +294,82 @@ function prerenderRoutesPlugin(siteUrl: string): Plugin {
             /<meta name="twitter:description" content="[^"]*"\s*\/?>/,
             `<meta name="twitter:description" content="${safeDesc}" />`
           )
-          .replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${escapeAttr(meta.h1)}</h1>`)
           .replace(
-            /(<h1>[\s\S]*?<\/h1>\s*<p>)[\s\S]*?(<\/p>)/,
-            `$1${escapeAttr(meta.lead)}$2`
+            /<meta name="twitter:image" content="[^"]*"\s*\/?>/,
+            `<meta name="twitter:image" content="${routeImage}" />`
+          )
+          .replace(
+            /<meta name="twitter:image:alt" content="[^"]*"\s*\/?>/,
+            `<meta name="twitter:image:alt" content="${routeImageAlt}" />`
           )
 
+        // Strip homepage-only WebPage and FAQPage from inner routes' base JSON-LD
+        html = html.replace(
+          /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+          (_match, jsonStr: string) => {
+            try {
+              const parsed = JSON.parse(jsonStr) as { '@context': string; '@graph': Array<Record<string, unknown>> }
+              if (Array.isArray(parsed['@graph'])) {
+                parsed['@graph'] = parsed['@graph'].filter(
+                  (node) => node['@type'] !== 'FAQPage' && node['@type'] !== 'WebPage'
+                )
+              }
+              return `<script type="application/ld+json">${JSON.stringify(parsed)}</script>`
+            } catch {
+              return `<script type="application/ld+json">${jsonStr}</script>`
+            }
+          }
+        )
+
+        // Replace <main>...</main> inside .seo-fallback with route-specific crawlable HTML
+        const mainHtml = isBlogPost
+          ? `<main>
+        <nav aria-label="Breadcrumb">
+          <a href="/">Home</a> / <a href="/blogs">Blogs</a> / <span>${escapeAttr(meta.h1)}</span>
+        </nav>
+        <article>
+          <h1>${escapeAttr(meta.h1)}</h1>
+          <p>By ${escapeAttr(meta.articleAuthor || 'Pixel Arc Digital Innovations')} · Published ${escapeAttr(meta.articleDate || '2026-12-01')} · Updated ${escapeAttr(meta.articleModified || '2026-12-23')}</p>
+          <p>${escapeAttr(meta.lead)}</p>
+          <figure>
+            <img src="${escapeAttr(meta.articleImage || '/images/hero-flatlay.webp')}" alt="${escapeAttr(meta.h1)}" width="1344" height="756" loading="eager" />
+          </figure>
+          ${(meta.articleBody || []).map((p) => `<p>${escapeAttr(p)}</p>`).join('\n          ')}
+          <nav aria-label="Related links">
+            <a href="/services">Explore our Services</a>
+            <a href="/process">See our Pod Process</a>
+            <a href="/contact">Contact Pixel Arc</a>
+            <a href="/blogs">Back to all Blogs</a>
+          </nav>
+        </article>
+      </main>`
+          : `<main>
+        <section>
+          <h1>${escapeAttr(meta.h1)}</h1>
+          <p>${escapeAttr(meta.lead)}</p>
+          <nav aria-label="Related links">
+            <a href="/services">Services</a>
+            <a href="/work">Work</a>
+            <a href="/process">Process</a>
+            <a href="/blogs">Blogs</a>
+            <a href="/contact">Contact</a>
+          </nav>
+        </section>
+      </main>`
+
+        html = html.replace(/<main>[\s\S]*?<\/main>/, mainHtml)
+
         const extraGraph: Record<string, unknown>[] = [
+          {
+            '@type': 'WebPage',
+            '@id': `${fullUrl}#webpage`,
+            url: fullUrl,
+            name: meta.title,
+            description: meta.description,
+            isPartOf: { '@id': `${siteUrl}/#website` },
+            about: { '@id': `${siteUrl}/#organization` },
+            inLanguage: 'en',
+          },
           {
             '@type': 'BreadcrumbList',
             itemListElement: isBlogPost
@@ -253,23 +385,41 @@ function prerenderRoutesPlugin(siteUrl: string): Plugin {
           },
         ]
 
+        if (meta.route === '/services') {
+          extraGraph.push({
+            '@type': 'Service',
+            '@id': `${fullUrl}#service`,
+            name: 'AI, Software Engineering, Branding & Growth Services',
+            serviceType: 'Digital Transformation & Engineering',
+            provider: { '@id': `${siteUrl}/#organization` },
+            areaServed: ['India', 'South Africa'],
+            url: fullUrl,
+          })
+        }
+
         if (isBlogPost) {
           extraGraph.push({
             '@type': 'BlogPosting',
+            '@id': `${fullUrl}#article`,
             headline: meta.h1,
             description: meta.description,
             url: fullUrl,
-            mainEntityOfPage: fullUrl,
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': fullUrl,
+            },
             datePublished: meta.articleDate || buildTimestamp.slice(0, 10),
+            dateModified: meta.articleModified || meta.articleDate || buildTimestamp.slice(0, 10),
             image: `${siteUrl}${meta.articleImage || '/images/hero-flatlay.webp'}`,
             author: {
               '@type': 'Organization',
-              name: 'Pixel Arc Digital Innovations',
+              name: meta.articleAuthor || 'Pixel Arc Digital Innovations',
               url: `${siteUrl}/`,
             },
             publisher: {
               '@type': 'Organization',
               name: 'Pixel Arc Digital Innovations',
+              url: `${siteUrl}/`,
               logo: {
                 '@type': 'ImageObject',
                 url: `${siteUrl}/apple-touch-icon.png`,

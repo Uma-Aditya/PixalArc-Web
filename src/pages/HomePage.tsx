@@ -220,7 +220,7 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
     }
   }, [scrollContainerRef, onHeaderStateChange])
 
-  const wordmarkChars = 'pixelarc'.split('')
+  const wordmarkWords = ['pixel', 'arc']
 
   return (
     <div ref={rootRef} className="w-full">
@@ -234,12 +234,12 @@ export function HomePage({ scrollContainerRef, onHeaderStateChange }: HomePagePr
             <h1 className="text-[26vw] sm:text-[20vw] font-normal leading-none tracking-[-0.07em] text-[#11110F] m-0 select-none text-center z-10 overflow-hidden py-[0.04em]">
               <span className="sr-only">Pixel Arc Digital Innovations</span>
               <span aria-hidden="true">
-                {wordmarkChars.map((ch, idx) => (
+                {wordmarkWords.map((word, idx) => (
                   <span
-                    key={idx}
-                    className={`hero-letter inline-block ${idx >= 5 ? 'text-[#D81B38]' : ''}`}
+                    key={word}
+                    className={`hero-letter inline-block ${idx === 1 ? 'text-[#D81B38]' : ''}`}
                   >
-                    {ch}
+                    {word}
                   </span>
                 ))}
               </span>

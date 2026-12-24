@@ -13,55 +13,55 @@ const ROUTE_SEO: Record<string, RouteSeo> = {
   '/': {
     title: 'Pixel Arc Digital | AI, Engineering & Growth Studio',
     description:
-      'Pixel Arc connects AI agents, software engineering, branding, and growth into one dedicated pod built for lasting scale.',
+      'Pixel Arc connects AI agents, software engineering, branding, GEO/SEO discovery, and revenue systems into one dedicated pod built for day-365 scale.',
     canonicalPath: '/',
   },
   '/about': {
     title: 'About Pixel Arc | Four Companies, One Front Door',
     description:
-      'Meet Pixel Arc Digital Innovations, our operating philosophy, and the four-company ecosystem built across Hyderabad and Cape Town.',
+      'Meet Pixel Arc Digital Innovations, our day-365 engineering philosophy, and the four-company ecosystem operating across Hyderabad and Cape Town.',
     canonicalPath: '/about',
   },
   '/services': {
     title: 'Services | AI Agents, Engineering, Brand & Growth',
     description:
-      'Explore six connected capabilities spanning AI automation, web and mobile engineering, branding, GEO/SEO discovery, and revenue systems.',
+      'Explore six connected capabilities spanning AI automation, full-stack software engineering, brand identity, GEO/SEO discovery, and revenue systems.',
     canonicalPath: '/services',
   },
   '/work': {
     title: 'Selected Work | Pixel Arc Digital Innovations',
     description:
-      'See how Pixel Arc builds brand identities, digital platforms, and scalable systems across 12 industries worldwide.',
+      'See how Pixel Arc builds brand identities, digital platforms, and scalable enterprise systems for clients across 12+ industries worldwide.',
     canonicalPath: '/work',
   },
   '/process': {
     title: 'Our Process | Connected Pods from Day 1 to Day 365',
     description:
-      'Discover how our dedicated 5 to 6 person pods architect, build, launch, and continuously optimise your digital systems.',
+      'Discover how our dedicated 5 to 6 person pods architect, build, launch, and continuously optimise your digital systems from day one to day 365.',
     canonicalPath: '/process',
   },
   '/blogs': {
     title: 'Blogs & Journal | Pixel Arc Digital Innovations',
     description:
-      'Practical insights on AI automation, software engineering, GEO/AEO search visibility, brand craft, and connected sales growth.',
+      'Practical insights on AI automation, software engineering, GEO/AEO search visibility, durable design systems, and connected B2B sales growth.',
     canonicalPath: '/blogs',
   },
   '/contact': {
     title: 'Contact Pixel Arc | Start a Conversation Today',
     description:
-      'Talk to our Hyderabad and Cape Town teams about AI automation, custom software engineering, branding, or growth systems.',
+      'Talk to our Hyderabad and Cape Town teams about AI automation, custom software engineering, brand identity, or connected digital growth systems.',
     canonicalPath: '/contact',
   },
   '/privacy': {
     title: 'Privacy Policy | Pixel Arc Digital Innovations',
     description:
-      'Read how Pixel Arc Digital Innovations collects, protects, and handles personal information across our website and services.',
+      'Read how Pixel Arc Digital Innovations collects, protects, uses, and retains personal information across our website, forms, and digital services.',
     canonicalPath: '/privacy',
   },
   '/terms': {
     title: 'Terms of Use | Pixel Arc Digital Innovations',
     description:
-      'Review the terms and conditions governing the use of Pixel Arc Digital Innovations websites, content, and digital services.',
+      'Review the terms and conditions governing access to and use of Pixel Arc Digital Innovations websites, editorial content, and digital services.',
     canonicalPath: '/terms',
   },
   '/admin': {
@@ -103,9 +103,9 @@ export function SeoMeta() {
     const knownSeo = ROUTE_SEO[pathname]
     const isBlogPostRoute = pathname.startsWith('/blogs/')
     const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/')
-    const isPreviewHost =
-      typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')
     const baseUrl = SITE_URL
+    const defaultOgImage = `${baseUrl}/images/hero-studio.jpg`
+    const defaultOgAlt = 'Pixel Arc engineers and designers collaborating in the studio'
 
     const removeIndexableTags = () => {
       document.querySelector('link[rel="canonical"]')?.remove()
@@ -118,6 +118,7 @@ export function SeoMeta() {
       document.title = 'Page Not Found | Pixel Arc Digital Innovations'
       setMetaTag('name', 'robots', 'noindex, nofollow')
       setMetaTag('name', 'description', 'The page you requested could not be found.')
+      setMetaTag('property', 'og:type', 'website')
       setMetaTag('property', 'og:title', 'Page Not Found | Pixel Arc Digital Innovations')
       setMetaTag('property', 'og:description', 'The page you requested could not be found.')
       setMetaTag('name', 'twitter:title', 'Page Not Found | Pixel Arc Digital Innovations')
@@ -129,15 +130,24 @@ export function SeoMeta() {
 
     const seo = knownSeo || ROUTE_SEO['/blogs']
     const fullUrl = `${baseUrl}${seo.canonicalPath}`
-    const robotsValue = isAdminRoute || isPreviewHost ? 'noindex, nofollow' : seo.robots || 'index, follow'
+    const robotsValue = isAdminRoute ? 'noindex, nofollow' : seo.robots || 'index, follow'
 
     document.title = seo.title
     setMetaTag('name', 'description', seo.description)
     setMetaTag('name', 'robots', robotsValue)
+    setMetaTag('property', 'og:type', isBlogPostRoute ? 'article' : 'website')
     setMetaTag('property', 'og:title', seo.title)
     setMetaTag('property', 'og:description', seo.description)
+    setMetaTag('property', 'og:image', defaultOgImage)
+    setMetaTag('property', 'og:image:secure_url', defaultOgImage)
+    setMetaTag('property', 'og:image:type', 'image/jpeg')
+    setMetaTag('property', 'og:image:width', '1344')
+    setMetaTag('property', 'og:image:height', '756')
+    setMetaTag('property', 'og:image:alt', defaultOgAlt)
     setMetaTag('name', 'twitter:title', seo.title)
     setMetaTag('name', 'twitter:description', seo.description)
+    setMetaTag('name', 'twitter:image', defaultOgImage)
+    setMetaTag('name', 'twitter:image:alt', defaultOgAlt)
 
     if (isAdminRoute) {
       removeIndexableTags()
@@ -158,7 +168,7 @@ export function SeoMeta() {
       document.documentElement.removeAttribute('data-route')
     }
 
-    // Dynamic BreadcrumbList JSON-LD on inner routes (skips /admin and /blogs/:slug which sets its own)
+    // Dynamic WebPage + BreadcrumbList (+ Service on /services) JSON-LD on inner routes
     const bcId = 'pixelarc-breadcrumb-jsonld'
     const existingBc = document.getElementById(bcId)
     if (pathname === '/' || pathname.startsWith('/blogs/')) {
@@ -180,16 +190,42 @@ export function SeoMeta() {
       existingBc?.remove()
       return
     }
+    const graph: Record<string, unknown>[] = [
+      {
+        '@type': 'WebPage',
+        '@id': `${fullUrl}#webpage`,
+        url: fullUrl,
+        name: seo.title,
+        description: seo.description,
+        isPartOf: { '@id': `${baseUrl}/#website` },
+        about: { '@id': `${baseUrl}/#organization` },
+        inLanguage: 'en',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+          { '@type': 'ListItem', position: 2, name: label, item: fullUrl },
+        ],
+      },
+    ]
+    if (pathname === '/services') {
+      graph.push({
+        '@type': 'Service',
+        '@id': `${fullUrl}#service`,
+        name: 'AI, Software Engineering, Branding & Growth Services',
+        serviceType: 'Digital Transformation & Engineering',
+        provider: { '@id': `${baseUrl}/#organization` },
+        areaServed: ['India', 'South Africa'],
+        url: fullUrl,
+      })
+    }
     const bcScript = (existingBc as HTMLScriptElement | null) || document.createElement('script')
     bcScript.id = bcId
     bcScript.type = 'application/ld+json'
     bcScript.textContent = JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
-        { '@type': 'ListItem', position: 2, name: label, item: fullUrl },
-      ],
+      '@graph': graph,
     })
     if (!existingBc) document.head.appendChild(bcScript)
   }, [pathname])

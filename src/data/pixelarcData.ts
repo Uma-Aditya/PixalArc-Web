@@ -45,10 +45,15 @@ export interface BlogPost {
   slug: string
   categoryKey: 'engineering' | 'seo' | 'sales' | 'brand' | 'ai'
   categoryLabel: string
+  author?: string
   date: string
+  updatedDate?: string
+  publishedIso?: string
+  updatedIso?: string
   readTime: string
   title: string
   excerpt: string
+  seoDescription?: string
   image: string
   body: string[]
 }
@@ -319,11 +324,17 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'website-launch-is-only-the-beginning',
     categoryKey: 'engineering',
     categoryLabel: 'Engineering & Growth',
+    author: 'Pixel Arc Engineering Team',
     date: '1 Dec 2026',
+    updatedDate: '23 Dec 2026',
+    publishedIso: '2026-12-01',
+    updatedIso: '2026-12-23',
     readTime: '5 min read',
     title: 'Why a website launch is only the beginning',
     excerpt:
       'A site is the start of the work, not the end of it. Here is how discovery, enquiry and follow-up connect to turn traffic into measurable pipeline.',
+    seoDescription:
+      'A website launch is the start of growth, not the finish line. Learn how discovery, CRM routing, and follow-up connect to turn organic traffic into pipeline.',
     image: '/images/hero-flatlay.webp',
     body: [
       'A website only earns its keep when prospective customers find it through search, understand what you do, submit a clear enquiry, and receive a timely, informed follow-up.',
@@ -336,11 +347,17 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'making-your-business-visible-in-ai-answers',
     categoryKey: 'seo',
     categoryLabel: 'Discovery & SEO',
+    author: 'Pixel Arc Search & GEO Team',
     date: '1 Dec 2026',
+    updatedDate: '23 Dec 2026',
+    publishedIso: '2026-12-01',
+    updatedIso: '2026-12-23',
     readTime: '4 min read',
     title: 'Making your business visible in AI answers',
     excerpt:
       'How people now find businesses across search and AI assistants, and what clear structure, semantic markup and verified authority do for you.',
+    seoDescription:
+      'How buyers discover businesses across Google and AI assistants, and how clear entity structure, schema markup, and verified authority earn citations.',
     image: '/images/hero-architecture.webp',
     body: [
       'Buyers increasingly ask AI assistants for shortlists before they ever click ten blue links. If your positioning, schema, and proof points are vague, your business is invisible.',
@@ -352,11 +369,17 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'from-enquiry-to-customer',
     categoryKey: 'sales',
     categoryLabel: 'Sales Acceleration',
+    author: 'Pixel Arc Revenue Systems Team',
     date: '1 Dec 2026',
+    updatedDate: '23 Dec 2026',
+    publishedIso: '2026-12-01',
+    updatedIso: '2026-12-23',
     readTime: '5 min read',
     title: 'From enquiry to customer: connecting your sales process',
     excerpt:
       'Where leads go cold between a contact form and a conversation, and how connected CRM routing and structured handoffs help teams close faster.',
+    seoDescription:
+      'Where high-intent leads go cold between a contact form and a sales call, and how connected CRM routing and structured handoffs help teams close faster.',
     image: '/images/pod-review.webp',
     body: [
       'High-intent enquiries go cold when they sit unrouted in a shared inbox. Connected CRM routing and Click-to-WhatsApp qualification cut response times from hours to seconds.',
@@ -368,11 +391,17 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'design-systems-that-survive-handoff',
     categoryKey: 'brand',
     categoryLabel: 'Brand & Craft',
+    author: 'Pixel Arc Brand & Design Team',
     date: '28 Nov 2026',
+    updatedDate: '23 Dec 2026',
+    publishedIso: '2026-11-28',
+    updatedIso: '2026-12-23',
     readTime: '4 min read',
     title: 'Design systems that survive handoff to engineering',
     excerpt:
       'Why static brand guidelines collect dust, and how shared design tokens, WCAG contrast checks and component libraries keep product and marketing aligned.',
+    seoDescription:
+      'Why static PDF brand guidelines collect dust, and how shared design tokens, WCAG contrast checks, and component libraries keep product and marketing aligned.',
     image: '/images/brand-showcase.webp',
     body: [
       'Static PDF brand books break the moment a product team ships under deadline. Shared CSS tokens, accessible component primitives, and clear motion rules keep engineering and brand in lockstep.',
@@ -384,11 +413,17 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'practical-ai-automation-without-black-box-risk',
     categoryKey: 'ai',
     categoryLabel: 'AI & Automation',
+    author: 'Pixel Arc AI Systems Team',
     date: '24 Nov 2026',
+    updatedDate: '23 Dec 2026',
+    publishedIso: '2026-11-24',
+    updatedIso: '2026-12-23',
     readTime: '6 min read',
     title: 'Practical AI automation without black-box risk',
     excerpt:
       'How operations teams use human-in-the-loop document triage and internal knowledge lookup with strict data boundaries and measurable time savings.',
+    seoDescription:
+      'How operations teams deploy human-in-the-loop document triage and RAG knowledge lookup with strict data boundaries and measurable time savings.',
     image: '/images/studio-setup.webp',
     body: [
       'We love AI, but we never blindly trust it. Production AI systems need clear data boundaries, retrieval-augmented grounding over verified records, and human review on high-stakes actions.',
@@ -400,11 +435,17 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'replacing-fragile-spreadsheets',
     categoryKey: 'engineering',
     categoryLabel: 'Engineering & Growth',
+    author: 'Pixel Arc Engineering Team',
     date: '19 Nov 2026',
+    updatedDate: '23 Dec 2026',
+    publishedIso: '2026-11-19',
+    updatedIso: '2026-12-23',
     readTime: '5 min read',
     title: 'Replacing fragile spreadsheets without halting operations',
     excerpt:
       'A phased parallel-run approach to migrating billing, dispatch and inventory off legacy tools while keeping daily teams running at full speed.',
+    seoDescription:
+      'A phased parallel-run approach to migrating billing, dispatch, and inventory off fragile spreadsheets and legacy tools without halting daily operations.',
     image: '/images/hero-studio.webp',
     body: [
       'Growing teams outgrow spreadsheets long before they can afford operational downtime. A phased parallel-run migration lets teams validate real billing, dispatch, and inventory data alongside existing tools.',

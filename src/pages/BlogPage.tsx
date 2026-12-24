@@ -22,6 +22,14 @@ interface DisplayBlogPost extends Omit<BlogPost, 'categoryKey'> {
   images?: UploadedImage[]
 }
 
+function toIsoDate(value?: string): string {
+  if (!value) return '2026-12-01'
+  if (/^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10)
+  const parsed = Date.parse(value)
+  if (!Number.isNaN(parsed)) return new Date(parsed).toISOString().slice(0, 10)
+  return '2026-12-01'
+}
+
 interface BlogPageProps {
   onHeaderStateChange: (visible: boolean, isDark: boolean, activeSection?: string) => void
 }
@@ -56,10 +64,6 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
     if (!routeSlug) return null
     return posts.find((p) => p.slug === routeSlug) || null
   }, [posts, routeSlug])
-
-  const closePost = () => {
-    navigate('/blogs')
-  }
 
   const [currentPage, setCurrentPage] = useState(1)
   const [perPage, setPerPage] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(5)
@@ -107,15 +111,7 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
     }
   }, [])
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && routeSlug) navigate('/blogs')
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [routeSlug, navigate])
-
-  // Update per-article SEO metadata + BlogPosting & BreadcrumbList JSON-LD on /blogs/:slug
+  // Update per-article SEO metadata + WebPage, BlogPosting & BreadcrumbList JSON-LD on /blogs/:slug
   useEffect(() => {
     const schemaId = 'pixelarc-blogposting-jsonld'
     const existing = document.getElementById(schemaId)
@@ -128,8 +124,11 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
     const imageUrl = activePost.image.startsWith('http')
       ? activePost.image
       : `${baseUrl}${activePost.image}`
-    const title = `${activePost.title} | Pixel Arc Journal`
-    const desc = (activePost.excerpt || activePost.title).slice(0, 155)
+    const title = `${activePost.title} | Pixel Arc`
+    const desc = (activePost.seoDescription || activePost.excerpt || activePost.title).slice(0, 160)
+    const datePublished = activePost.publishedIso || toIsoDate(activePost.date)
+    const dateModified = activePost.updatedIso || toIsoDate(activePost.updatedDate) || datePublished
+    const authorName = activePost.author || 'Pixel Arc Digital Innovations'
 
     document.title = title
     const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
@@ -142,15 +141,27 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
       el.setAttribute('content', value)
     }
     setMeta('name', 'description', desc)
+    setMeta('name', 'robots', 'index, follow')
+    setMeta('property', 'og:type', 'article')
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', desc)
     setMeta('property', 'og:url', postUrl)
     setMeta('property', 'og:image', imageUrl)
+    setMeta('property', 'og:image:secure_url', imageUrl)
+    setMeta('property', 'og:image:type', imageUrl.endsWith('.webp') ? 'image/webp' : 'image/jpeg')
+    setMeta('property', 'og:image:width', '1344')
+    setMeta('property', 'og:image:height', '756')
+    setMeta('property', 'og:image:alt', activePost.title)
     setMeta('name', 'twitter:title', title)
     setMeta('name', 'twitter:description', desc)
+    setMeta('name', 'twitter:image', imageUrl)
+    setMeta('name', 'twitter:image:alt', activePost.title)
 
     const canonical = document.querySelector('link[rel="canonical"]')
     if (canonical) canonical.setAttribute('href', postUrl)
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => {
+      el.setAttribute('href', postUrl)
+    })
 
     const script = (existing as HTMLScriptElement | null) || document.createElement('script')
     script.id = schemaId
@@ -159,20 +170,36 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
       '@context': 'https://schema.org',
       '@graph': [
         {
+          '@type': 'WebPage',
+          '@id': `${postUrl}#webpage`,
+          url: postUrl,
+          name: title,
+          description: desc,
+          isPartOf: { '@id': `${baseUrl}/#website` },
+          inLanguage: 'en',
+        },
+        {
           '@type': 'BlogPosting',
+          '@id': `${postUrl}#article`,
           headline: activePost.title,
           description: desc,
           image: imageUrl,
           url: postUrl,
-          mainEntityOfPage: postUrl,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': postUrl,
+          },
+          datePublished,
+          dateModified,
           author: {
             '@type': 'Organization',
-            name: 'Pixel Arc Digital Innovations',
+            name: authorName,
             url: `${baseUrl}/`,
           },
           publisher: {
             '@type': 'Organization',
             name: 'Pixel Arc Digital Innovations',
+            url: `${baseUrl}/`,
             logo: {
               '@type': 'ImageObject',
               url: `${baseUrl}/apple-touch-icon.png`,
@@ -285,6 +312,287 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
         title="Article not found."
         description="The article you requested does not exist or may have been removed."
       />
+    )
+  }
+
+  if (routeSlug && activePost) {
+    const labels = getPostCategoryLabels(activePost)
+    const authorName = activePost.author || 'Pixel Arc Digital Innovations'
+    const publishedText = activePost.date
+    const updatedText = activePost.updatedDate || activePost.date
+    const relatedPosts = posts.filter((p) => p.slug !== activePost.slug).slice(0, 3)
+
+    return (
+      <div className="bg-[#FFFFFF] text-[#11110F] pt-[24vw] sm:pt-[11vw]">
+        <article className="pb-[10vw] sm:pb-[7vw]">
+          <div className="layout-grid items-start gap-y-12">
+            {/* Main Article Column */}
+            <div className="col-span-6 sm:col-span-8">
+              <nav aria-label="Breadcrumb" className="mb-6">
+                <ol
+                  role="list"
+                  className="flex flex-wrap items-center gap-2 list-none p-0 m-0 extra-small-text text-[#11110F]/60"
+                >
+                  <li>
+                    <Link to="/" className="text-current no-underline hover:text-[#11110F]">
+                      Home
+                    </Link>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                  <li>
+                    <Link to="/blogs" className="text-current no-underline hover:text-[#11110F]">
+                      Blogs
+                    </Link>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="text-[#11110F] font-medium truncate max-w-[36ch]">
+                    {activePost.title}
+                  </li>
+                </ol>
+              </nav>
+
+              <header className="mb-8 pb-8 border-b border-[#11110F]/10">
+                {labels.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2 mb-4">
+                    <span className="eyebrow-sq" aria-hidden="true" />
+                    {labels.map((label) => (
+                      <span
+                        key={label}
+                        className="extra-small-text uppercase tracking-wider text-[#D81B38] font-medium"
+                      >
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <h1 className="text-[9.5vw] sm:text-[4.2vw] leading-[1.02] tracking-[-0.04em] font-normal m-0 mb-5">
+                  {activePost.title}
+                </h1>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 extra-small-text text-[#11110F]/65">
+                  <span>
+                    By <strong className="font-medium text-[#11110F]">{authorName}</strong>
+                  </span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>
+                    Published{' '}
+                    <time dateTime={activePost.publishedIso || toIsoDate(activePost.date)}>
+                      {publishedText}
+                    </time>
+                  </span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>
+                    Updated{' '}
+                    <time
+                      dateTime={
+                        activePost.updatedIso || toIsoDate(activePost.updatedDate || activePost.date)
+                      }
+                    >
+                      {updatedText}
+                    </time>
+                  </span>
+                  {activePost.readTime && (
+                    <>
+                      <span aria-hidden="true">&middot;</span>
+                      <span>{activePost.readTime}</span>
+                    </>
+                  )}
+                </div>
+              </header>
+
+              <figure className="w-full aspect-[16/9] rounded-[4px] overflow-hidden bg-[#11110F] mb-8 m-0">
+                <img
+                  src={activePost.image}
+                  alt={activePost.title}
+                  width={1344}
+                  height={756}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="w-full h-full object-cover"
+                />
+              </figure>
+
+              {activePost.introduction && (
+                <p className="text-body font-medium text-[#11110F] leading-relaxed mb-6 pb-5 border-b border-[#11110F]/10 m-0">
+                  {activePost.introduction}
+                </p>
+              )}
+
+              {activePost.contentHtml ? (
+                <div
+                  className="space-y-4 text-body text-[#11110F]/85 [&_h1]:text-2xl [&_h1]:font-medium [&_h1]:text-[#11110F] [&_h1]:mt-6 [&_h2]:text-xl [&_h2]:font-medium [&_h2]:text-[#11110F] [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-medium [&_h3]:text-[#11110F] [&_h3]:mt-5 [&_h4]:text-base [&_h4]:font-medium [&_h4]:text-[#11110F] [&_h4]:mt-4 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-2 [&_blockquote]:border-[#FFD83D] [&_blockquote]:pl-4 [&_blockquote]:italic [&_a]:text-[#D81B38] [&_a]:underline [&_img]:w-full [&_img]:rounded-[4px] [&_img]:my-4"
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.contentHtml) }}
+                />
+              ) : (
+                <div className="space-y-5 text-body text-[#11110F]/85 leading-relaxed">
+                  {activePost.body.map((para, i) => (
+                    <p key={i} className="m-0">
+                      {para}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {activePost.subheadings && activePost.subheadings.length > 0 && (
+                <div className="mt-8 space-y-6">
+                  {activePost.subheadings.map((section) => (
+                    <section key={section.id} className="space-y-2">
+                      {section.heading && (
+                        <h2 className="text-xl font-medium text-[#11110F] m-0">
+                          {section.heading}
+                        </h2>
+                      )}
+                      {section.content && (
+                        <p className="text-body text-[#11110F]/80 whitespace-pre-line m-0">
+                          {section.content}
+                        </p>
+                      )}
+                    </section>
+                  ))}
+                </div>
+              )}
+
+              {activePost.images && activePost.images.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-8">
+                  {activePost.images
+                    .filter((img) => img.url !== activePost.image)
+                    .map((img) => (
+                      <div
+                        key={img.url}
+                        className="aspect-[16/10] rounded-[4px] overflow-hidden bg-[#11110F]"
+                      >
+                        <img
+                          src={img.url}
+                          alt={img.filename || activePost.title}
+                          width={1344}
+                          height={756}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                </div>
+              )}
+
+              {activePost.conclusion && (
+                <div className="mt-8 p-5 rounded-[4px] bg-[#11110F]/[0.03] border-l-2 border-[#FFD83D]">
+                  <p className="extra-small-text uppercase tracking-wider text-[#11110F]/60 font-medium mb-2 m-0">
+                    Conclusion
+                  </p>
+                  <p className="text-body text-[#11110F]/85 whitespace-pre-line m-0">
+                    {activePost.conclusion}
+                  </p>
+                </div>
+              )}
+
+              {/* Internal Links to Services & Contact */}
+              <div className="mt-10 pt-8 border-t border-[#11110F]/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="space-y-2">
+                  <p className="extra-small-text uppercase tracking-wider text-[#11110F]/55 m-0">
+                    Explore related capabilities
+                  </p>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <Link
+                      to="/services"
+                      className="extra-small-text font-medium text-[#D81B38] link-underline no-underline"
+                    >
+                      Explore our Services →
+                    </Link>
+                    <Link
+                      to="/process"
+                      className="extra-small-text font-medium text-[#11110F] link-underline no-underline"
+                    >
+                      See our Pod Process →
+                    </Link>
+                    <Link
+                      to="/blogs"
+                      className="extra-small-text font-medium text-[#11110F]/70 link-underline no-underline"
+                    >
+                      ← All Blogs
+                    </Link>
+                  </div>
+                </div>
+                <MainButton label="Talk to our team" to="/contact" />
+              </div>
+            </div>
+
+            {/* Right Sidebar */}
+            <aside
+              aria-label="Related articles and services"
+              className="col-span-6 sm:col-span-4 sm:sticky sm:top-[7vw] space-y-6"
+            >
+              <div className="p-6 rounded-[6px] bg-[#11110F] text-[#FFFFFF]">
+                <p className="extra-small-text uppercase tracking-wider text-[#FFD83D] m-0 mb-2">
+                  Need a connected pod?
+                </p>
+                <p className="text-body text-[#FFFFFF]/80 m-0 mb-4">
+                  Pixel Arc pairs AI agents, software engineering, brand craft, and GEO/SEO in one
+                  dedicated team.
+                </p>
+                <div className="flex flex-col gap-2">
+                  <Link
+                    to="/services"
+                    className="text-small text-[#FFFFFF] hover:text-[#FFD83D] link-underline no-underline"
+                  >
+                    View Services &amp; Capabilities →
+                  </Link>
+                  <Link
+                    to="/contact"
+                    className="text-small text-[#FFD83D] hover:text-[#FFFFFF] link-underline no-underline"
+                  >
+                    Start a Conversation →
+                  </Link>
+                </div>
+              </div>
+
+              {relatedPosts.length > 0 && (
+                <div className="p-6 rounded-[6px] bg-[#11110F]/[0.03] border border-[#11110F]/10">
+                  <h2 className="text-small text-[#11110F] m-0 mb-4">More from the Journal</h2>
+                  <ul role="list" className="space-y-4 list-none p-0 m-0">
+                    {relatedPosts.map((rel) => (
+                      <li key={rel.id} className="pb-4 border-b border-[#11110F]/10 last:border-b-0 last:pb-0">
+                        <Link
+                          to={`/blogs/${rel.slug}`}
+                          className="no-underline text-[#11110F] hover:text-[#D81B38] transition-colors block"
+                        >
+                          <span className="extra-small-text text-[#11110F]/55 block mb-1">
+                            {rel.date}
+                          </span>
+                          <span className="text-small font-medium leading-snug block">
+                            {rel.title}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </aside>
+          </div>
+        </article>
+
+        {/* Bottom CTA Band */}
+        <section
+          aria-labelledby="blog-article-cta-heading"
+          className="bg-[#11110F] text-[#FFFFFF] py-[10vw] sm:py-[6vw]"
+        >
+          <div className="layout-grid items-center gap-y-6">
+            <div className="col-span-6 sm:col-span-8">
+              <h2
+                id="blog-article-cta-heading"
+                className="text-[8vw] sm:text-[3.8vw] font-normal leading-[1.02] tracking-[-0.04em] m-0"
+              >
+                Let&apos;s build something remarkable together.
+              </h2>
+            </div>
+            <div className="col-span-6 sm:col-span-4 flex sm:justify-end">
+              <MainButton label="Start a Conversation" to="/contact" />
+            </div>
+          </div>
+        </section>
+      </div>
     )
   }
 
@@ -542,157 +850,6 @@ export function BlogPage({ onHeaderStateChange }: BlogPageProps) {
           </div>
         </div>
       </section>
-
-      {/* Article Reader Drawer */}
-      {activePost && (
-        <div
-          className="fixed inset-0 z-[250] bg-[#11110F]/55 backdrop-blur-sm flex justify-end"
-          onClick={closePost}
-        >
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label={activePost.title}
-            data-lenis-prevent=""
-            onClick={(e) => e.stopPropagation()}
-            className="w-full sm:w-[640px] h-dvh bg-[#FFFFFF] text-[#11110F] p-6 sm:p-10 overflow-y-auto shadow-2xl flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-4 mb-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="eyebrow-sq" aria-hidden="true" />
-                  {getPostCategoryLabels(activePost).map((label) => (
-                    <span
-                      key={label}
-                      className="extra-small-text uppercase tracking-wider text-[#D81B38] font-medium"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={closePost}
-                  className="min-h-[44px] px-2 text-xs text-[#11110F]/45 hover:text-[#11110F] bg-transparent border-0 cursor-pointer shrink-0"
-                >
-                  &apos;esc&apos; to close
-                </button>
-              </div>
-
-              <h2 className="text-medium sm:text-[2.4vw] font-normal leading-[1.06] tracking-[-0.04em] m-0 mb-3">
-                {activePost.title}
-              </h2>
-              <p className="extra-small-text text-[#11110F]/50 mb-6 m-0">
-                By Pixel Arc team &middot; Published {activePost.date}
-                {activePost.readTime ? ` · ${activePost.readTime}` : ''}
-              </p>
-
-              <figure className="w-full aspect-[16/9] rounded-[4px] overflow-hidden bg-[#11110F] mb-6 m-0">
-                <img
-                  src={activePost.image}
-                  alt={activePost.title}
-                  width={1344}
-                  height={756}
-                  className="w-full h-full object-cover"
-                />
-              </figure>
-
-              {activePost.introduction && (
-                <p className="text-body font-medium text-[#11110F] leading-relaxed mb-6 pb-5 border-b border-[#11110F]/10 m-0">
-                  {activePost.introduction}
-                </p>
-              )}
-
-              {activePost.contentHtml ? (
-                <div
-                  className="space-y-4 text-body text-[#11110F]/80 [&_h1]:text-2xl [&_h1]:font-medium [&_h1]:text-[#11110F] [&_h1]:mt-6 [&_h2]:text-xl [&_h2]:font-medium [&_h2]:text-[#11110F] [&_h2]:mt-6 [&_h3]:text-lg [&_h3]:font-medium [&_h3]:text-[#11110F] [&_h3]:mt-5 [&_h4]:text-base [&_h4]:font-medium [&_h4]:text-[#11110F] [&_h4]:mt-4 [&_p]:m-0 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-2 [&_blockquote]:border-[#FFD83D] [&_blockquote]:pl-4 [&_blockquote]:italic [&_a]:text-[#D81B38] [&_a]:underline [&_img]:w-full [&_img]:rounded-[4px] [&_img]:my-4"
-                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(activePost.contentHtml) }}
-                />
-              ) : (
-                <div className="space-y-5 text-body text-[#11110F]/80">
-                  {activePost.body.map((para, i) => (
-                    <p key={i} className="m-0">
-                      {para}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-              {activePost.subheadings && activePost.subheadings.length > 0 && (
-                <div className="mt-8 space-y-6">
-                  {activePost.subheadings.map((section) => (
-                    <section key={section.id} className="space-y-2">
-                      {section.heading && (
-                        <h3 className="text-lg font-medium text-[#11110F] m-0">
-                          {section.heading}
-                        </h3>
-                      )}
-                      {section.content && (
-                        <p className="text-body text-[#11110F]/80 whitespace-pre-line m-0">
-                          {section.content}
-                        </p>
-                      )}
-                    </section>
-                  ))}
-                </div>
-              )}
-
-              {activePost.images && activePost.images.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-8">
-                  {activePost.images
-                    .filter((img) => img.url !== activePost.image)
-                    .map((img) => (
-                      <div
-                        key={img.url}
-                        className="aspect-[16/10] rounded-[4px] overflow-hidden bg-[#11110F]"
-                      >
-                        <img
-                          src={img.url}
-                          alt={img.filename || activePost.title}
-                          width={1344}
-                          height={756}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ))}
-                </div>
-              )}
-
-              {activePost.conclusion && (
-                <div className="mt-8 p-5 rounded-[4px] bg-[#11110F]/[0.03] border-l-2 border-[#FFD83D]">
-                  <p className="extra-small-text uppercase tracking-wider text-[#11110F]/60 font-medium mb-2 m-0">
-                    Conclusion
-                  </p>
-                  <p className="text-body text-[#11110F]/85 whitespace-pre-line m-0">
-                    {activePost.conclusion}
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-8">
-                <Link
-                  to="/services"
-                  onClick={closePost}
-                  className="extra-small-text font-medium text-[#D81B38] link-underline no-underline"
-                >
-                  See how we connect discovery, engineering and growth →
-                </Link>
-              </div>
-            </div>
-
-            <div className="mt-10 pt-6 border-t border-[#11110F]/10 flex items-center justify-between gap-4">
-              <span className="extra-small-text text-[#11110F]/55">Want to talk about this?</span>
-              <MainButton
-                label="Start a Conversation"
-                to="/contact"
-                onClick={closePost}
-              />
-            </div>
-          </aside>
-        </div>
-      )}
     </div>
   )
 }

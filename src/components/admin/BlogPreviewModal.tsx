@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useRef } from 'react'
 import type { BlogSubheading, UploadedImage } from '../../lib/adminApi'
 import { sanitizeHtml } from '../../lib/sanitizeHtml'
+import { useDialogA11y } from '../../lib/useDialogA11y'
 
 interface BlogPreviewModalProps {
   open: boolean
@@ -67,6 +68,9 @@ export function BlogPreviewContent({
           <img
             src={displayCover}
             alt={title || 'Cover image preview'}
+            width={1344}
+            height={756}
+            decoding="async"
             className="w-full h-full object-cover"
           />
         </figure>
@@ -115,6 +119,10 @@ export function BlogPreviewContent({
               <img
                 src={img.url}
                 alt={img.filename || title}
+                width={1344}
+                height={756}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -148,14 +156,8 @@ export function BlogPreviewModal({
   status,
   onClose,
 }: BlogPreviewModalProps) {
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
+  const dialogRef = useRef<HTMLElement | null>(null)
+  useDialogA11y({ open, dialogRef, onClose })
 
   if (!open) return null
 
@@ -165,6 +167,8 @@ export function BlogPreviewModal({
       onClick={onClose}
     >
       <aside
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Blog post preview"
