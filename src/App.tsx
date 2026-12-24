@@ -7,6 +7,7 @@ import { Footer } from './components/Footer'
 import { MusicPlayerPanel } from './components/MusicPlayerPanel'
 import { SeoMeta } from './components/SeoMeta'
 import { PreloaderGate } from './components/preloader/PreloaderGate'
+import { PageTransitionProvider } from './components/PageTransition'
 import { HomePage } from './pages/HomePage'
 
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
@@ -230,10 +231,22 @@ function AppShell() {
   )
 }
 
+const TRANSITION_COLORS = ['#11110F', '#181815']
+
 export default function App() {
   return (
     <BrowserRouter>
-      <AppShell />
+      <PageTransitionProvider
+        stripCount={8}
+        colors={TRANSITION_COLORS}
+        duration={360}
+        stagger={40}
+        pauseDuration={100}
+        direction="alternating"
+        exitDirection="opposite"
+      >
+        <AppShell />
+      </PageTransitionProvider>
     </BrowserRouter>
   )
 }
