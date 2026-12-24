@@ -4,7 +4,6 @@ import Lenis from 'lenis'
 import { FilmGrainCanvas } from './components/FilmGrainCanvas'
 import { FixedHeader } from './components/Header'
 import { Footer } from './components/Footer'
-import { MusicPlayerPanel } from './components/MusicPlayerPanel'
 import { SeoMeta } from './components/SeoMeta'
 import { PreloaderGate } from './components/preloader/PreloaderGate'
 import { PageTransitionProvider } from './components/PageTransition'
@@ -41,7 +40,6 @@ function AppShell() {
   const [headerVisible, setHeaderVisible] = useState(true)
   const [headerDark, setHeaderDark] = useState(false)
   const [activeSection, setActiveSection] = useState('hero')
-  const [playerOpen, setPlayerOpen] = useState(false)
   const [showPreloader, setShowPreloader] = useState(() => location.pathname === '/')
 
   // Only run Lenis smooth-scroll RAF once the preloader has exited (improves INP & initial interaction)
@@ -81,21 +79,6 @@ function AppShell() {
     lenisRef.current?.scrollTo(0, { immediate: true })
   }, [location.pathname])
 
-  // Global 'm' and 'Escape' keyboard shortcuts for Music Player
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName
-      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
-      if (e.key === 'Escape') {
-        setPlayerOpen(false)
-      } else if (!isTyping && (e.key === 'm' || e.key === 'M')) {
-        setPlayerOpen((prev) => !prev)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
-
   const scrollToTop = useCallback(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { duration: 1.1 })
@@ -131,10 +114,7 @@ function AppShell() {
           visible={headerVisible}
           isDarkSurface={headerDark}
           activeSection={activeSection}
-          onOpenPlayer={() => setPlayerOpen(true)}
         />
-
-        <MusicPlayerPanel isOpen={playerOpen} onClose={() => setPlayerOpen(false)} />
 
         <main
           id="swup"

@@ -3,15 +3,11 @@ import { Link, useLocation } from 'react-router-dom'
 import { MainButton } from './MainButton'
 
 interface HeaderBarProps {
-  onOpenPlayer?: () => void
-  showHint?: boolean
   isDarkSurface?: boolean
   activeSection?: string
 }
 
 function HeaderContent({
-  onOpenPlayer,
-  showHint = false,
   isDarkSurface = false,
   activeSection = '',
   visible = true,
@@ -137,20 +133,6 @@ function HeaderContent({
               }`}
             />
           </button>
-
-          {showHint && (
-            <button
-              type="button"
-              onClick={onOpenPlayer}
-              className={`hidden sm:block mt-[0.4vw] extra-small-text transition-colors cursor-pointer bg-transparent border-0 p-0 ${
-                isDarkSurface
-                  ? 'text-[#FFFFFF]/40 hover:text-[#FFFFFF]/75'
-                  : 'text-[#11110F]/35 hover:text-[#11110F]/70'
-              }`}
-            >
-              press &apos;m&apos; for player
-            </button>
-          )}
         </div>
       </div>
 
@@ -222,15 +204,11 @@ export function FixedHeader({
   visible = true,
   isDarkSurface,
   activeSection,
-  onOpenPlayer,
 }: {
   visible?: boolean
   isDarkSurface: boolean
   activeSection?: string
-  onOpenPlayer?: () => void
 }) {
-  const location = useLocation()
-
   return (
     <header
       className="header fixed top-0 inset-x-0 z-[100] pointer-events-none"
@@ -248,8 +226,6 @@ export function FixedHeader({
         }`}
       >
         <HeaderContent
-          onOpenPlayer={onOpenPlayer}
-          showHint={location.pathname === '/' && activeSection === 'hero'}
           isDarkSurface={isDarkSurface}
           activeSection={activeSection}
           visible={visible}
